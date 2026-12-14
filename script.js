@@ -131,7 +131,7 @@ const ui = {
 // 初始化 LIFF 与页面组件
 async function init() {
     try {
-        await liff.init({ liffId: "2009077149-jVSq4jaZ" });
+        await liff.init({ liffId: "2013183041-YaWWzaSy" });
         if (liff.isLoggedIn()) {
             const profile = await liff.getProfile();
             userProfile.name = profile.displayName;

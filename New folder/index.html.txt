@@ -4,12 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Chinese for SDU</title>
-    
-    <meta property="og:title" content="汉语口语301" />
+    <meta property="og:title" content="汉语会话301" />
     <meta property="og:description" content="คลิกที่ประโยค เพื่อฟังและพูดตาม" />
-    <meta property="og:image" content="https://raw.githubusercontent.com/sukunfeng1981-png/Nihao-Chinese-03/main/images/nannan.jpg" />
     <meta property="og:type" content="website" />
-
     <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="style.css">
@@ -33,7 +30,7 @@
             <div class="progress-container">
                 <div class="progress-bar" id="progressBar"></div>
             </div>
-            <h1 id="lessonTitle">课文例句1-100</h1>
+            <h1 id="lessonTitle">课文例句 1-100</h1>
         </header>
         
         <ul class="sentence-list" id="list"></ul>
@@ -46,7 +43,7 @@
             <div class="congrats-title">🎉 恭喜通关 🎉</div>
             <div class="congrats-text">
                <span id="userName" style="color:#2c3e50; font-weight:bold;">加载中...</span><br>
-               <span>你已完成所有口语例句练习！</span>
+               <span>很棒，继续努力哦</span>
             </div>
             <div id="displayTime" class="congrats-time"></div>
             <button class="close-btn" onclick="handleUploadAndClose()">X</button>
