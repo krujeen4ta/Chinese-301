@@ -1,4 +1,4 @@
-/* 中文点读 v1.1 · 只需静态托管。页面内只使用原项目的公开 anon key。
+/* 中文点读 V2.0 · 只需静态托管。页面内只使用原项目的公开 anon key。
  * 作业编号必须与 Supabase 函数保持一致。重新布置同一套题时，两处一起换编号。
  */
 (() => {
@@ -116,13 +116,146 @@ const sentences = [
     { id: 100, th: "เขาปิดเครื่องแล้ว", zh: "她关机了，" }
 ];
 
+// 逐句拼音，按原录音编号关联。轻声不标调，“一、不”按本句读音标调。
+const pinyin = {
+    1: "Nǐ hǎo!",
+    2: "Nǐ hǎo ma?",
+    3: "Wǒ hěn hǎo.",
+    4: "Wǒ yě hěn hǎo.",
+    5: "Nǐ zǎo!",
+    6: "Nǐ shēntǐ hǎo ma?",
+    7: "Xièxie.",
+    8: "Zàijiàn.",
+    9: "Nǐ gōngzuò máng ma?",
+    10: "Hěn máng, nǐ ne?",
+    11: "Wǒ bú tài máng.",
+    12: "Nǐ bàba māma shēntǐ hǎo ma?",
+    13: "Wǒ jiào Mǎlì.",
+    14: "Rènshi nǐ wǒ hěn gāoxìng.",
+    15: "Nín guìxìng?",
+    16: "Nǐ jiào shénme míngzi?",
+    17: "Tā xìng shénme?",
+    18: "Tā bú shì lǎoshī, tā shì xuésheng.",
+    19: "Tā shì shéi?",
+    20: "Wǒ jièshào yíxià.",
+    21: "Nǐ qù nǎ?",
+    22: "Zhāng lǎoshī zài jiā ma?",
+    23: "Wǒ shì Zhāng lǎoshī de xuésheng.",
+    24: "Qǐng jìn.",
+    25: "Jīntiān jǐ hào?",
+    26: "Jīntiān bā hào.",
+    27: "Jīntiān bú shì xīngqīsì, zuótiān xīngqīsì.",
+    28: "Wǎnshang nǐ zuò shénme?",
+    29: "Nǐ de shēngrì shì jǐ yuè jǐ hào?",
+    30: "Wǒmen shàngwǔ qù tā jiā hǎo ma?",
+    31: "Nǐ jiā yǒu jǐ kǒu rén?",
+    32: "Nǐ māma zuò shénme gōngzuò?",
+    33: "Tā zài dàxué gōngzuò.",
+    34: "Wǒ jiā yǒu bàba, māma hé yí ge dìdi.",
+    35: "Gēge jiéhūn le.",
+    36: "Tāmen méiyǒu háizi.",
+    37: "Xiànzài jǐ diǎn?",
+    38: "Xiànzài qī diǎn èrshíwǔ fēn.",
+    39: "Nǐ jǐ diǎn shàngkè?",
+    40: "Chà yí kè bā diǎn qù.",
+    41: "Wǒ qù chīfàn.",
+    42: "Wǒmen shénme shíhou qù?",
+    43: "Tài zǎo le.",
+    44: "Wǒ yě liù diǎn bàn qǐchuáng.",
+    45: "Nǐ zhù zài nǎr?",
+    46: "Wǒ zhù zài liúxuéshēng sùshè.",
+    47: "Duōshao hào fángjiān?",
+    48: "Nǐ jiā zài nǎr?",
+    49: "Huānyíng nǐ qù wán.",
+    50: "Tā cháng qù.",
+    51: "Wǒmen yìqǐ qù ba.",
+    52: "Nà tài hǎo le.",
+    53: "Bā hào lóu zài yóujú pángbiān.",
+    54: "Qù bā hào lóu zěnme zǒu?",
+    55: "Nà ge lóu jiù shì bā hào lóu.",
+    56: "Qǐngwèn, yóujú zài nǎr?",
+    57: "Wǎng qián zǒu jiù shì yóujú.",
+    58: "Yóujú lí zhè yuǎn bu yuǎn?",
+    59: "Bǎihuò dàlóu zài shénme dìfang?",
+    60: "Zài nǎr zuò chē?",
+    61: "Nín yào shénme?",
+    62: "Píngguǒ duōshao qián yì jīn?",
+    63: "Qī kuài wǔ yì jīn.",
+    64: "Nín yào duōshao?",
+    65: "Nín hái yào bié de ma?",
+    66: "Bú yào le.",
+    67: "Wǒ yào mǎi júzi.",
+    68: "Nín chángchang.",
+    69: "Tiān lěng le.",
+    70: "Wǒ xiǎng mǎi jiàn máoyī.",
+    71: "Xīngqītiān qù, zěnmeyàng?",
+    72: "Xīngqītiān rén duō.",
+    73: "Wǒ kànkan nà jiàn máoyī.",
+    74: "Zhè jiàn máoyī wǒ kěyǐ shìshi ma?",
+    75: "Zhè jiàn máoyī bú dà yě bù xiǎo.",
+    76: "Hǎo jí le!",
+    77: "Zhè lù chē dào Tiān'ānmén ma?",
+    78: "Wǒ mǎi liǎng zhāng piào.",
+    79: "Gěi nǐ wǔ kuài qián.",
+    80: "Dào Tiān'ānmén hái yǒu jǐ zhàn?",
+    81: "Wǒ huì shuō yìdiǎn Hànyǔ.",
+    82: "Tiān'ānmén dào le.",
+    83: "Qù Yǔyán Dàxué yào huàn chē ma?",
+    84: "Huàn jǐ lù chē?",
+    85: "Qián dōu huā le.",
+    86: "Tīngshuō fàndiàn li kěyǐ huàn qián.",
+    87: "Zhè néng bu néng huàn qián?",
+    88: "Nín dài de shénme qián?",
+    89: "Qǐng nín zài zhè xiě yíxià qiánshù.",
+    90: "Qǐng shǔ yi shǔ.",
+    91: "Shíjiān bù zǎo le.",
+    92: "Wǒmen kuài zǒu ba.",
+    93: "Zhè shì xīn chū de míngxìnpiàn.",
+    94: "Hái yǒu hǎokàn de ma?",
+    95: "Zhè jǐ zhǒng zěnmeyàng?",
+    96: "Qǐng nǐ bāng wǒ tiāo jǐ zhǒng.",
+    97: "Yì zhǒng mǎi yí tào ba.",
+    98: "Shǒujī méi diàn le.",
+    99: "Nǐ dǎtōng diànhuà le ma?",
+    100: "Tā guānjī le."
+};
+
+// 原始教材不变。泰文展示时明确“斤”对应半公斤，避免把价格误读成每公斤。
+const thDisplay = {
+    62: 'แอปเปิลครึ่งกิโลราคาเท่าไร',
+    63: 'ครึ่งกิโลราคา 7 หยวน 5 เหมา'
+};
+
 const isTitle = id => typeof id === 'string' && id.includes('标题');
 const ids = new Set(sentences.filter(s => !isTitle(s.id)).map(s => s.id));
 const cards = new Map();
 const $ = id => document.getElementById(id);
 const dialog = $('congrats-overlay');
 const copy = {
-    title: ['ฟังแล้วพูดตาม', '课文例句 1–100'],
+    listen: ['ฝึกฟัง', '盲听'],
+    listenTip: ['ฟังก่อน แล้วแตะ “เฉลย” เพื่อดูคำตอบ', '先听，再点「答案」核对。'],
+    choose: ['เลือกชุด', '选关'],
+    pinyin: ['พินอิน', '拼音'],
+    all: ['ทั้งหมด', '全部'],
+    todo: ['ยังไม่ฟัง', '未听'],
+    stars: ['ทบทวน', '复习'],
+    reveal: ['เฉลย', '答案'],
+    hide: ['ซ่อนคำตอบ', '收起答案'],
+    addStar: ['เก็บข้อ {n} ไว้ทบทวน', '收藏第 {n} 句'],
+    removeStar: ['นำข้อ {n} ออกจากรายการทบทวน', '取消收藏第 {n} 句'],
+    chapter: ['ชุด {n}', '第 {n} 关'],
+    cleared: ['ฟังครบชุดที่ {n} แล้ว เก่งมาก!', '第 {n} 关完成，10 句都听完了！'],
+    blankStars: ['ยังไม่มีประโยคที่ติดดาว', '还没有收藏的句子'],
+    blankHelp: ['แตะดาวข้างประโยคที่อยากฝึกซ้ำ แล้วกลับมาทบทวนที่นี่', '点句子右边的星号，就能在这里集中练习。'],
+    allDone: ['ฟังครบทั้ง 100 ประโยคแล้ว', '100 句都听完了'],
+    allDoneHelp: ['กลับไปฟังซ้ำ หรือทบทวนประโยคที่ติดดาวไว้', '可回到全部句子重听，或复习已收藏的难句。'],
+    backAll: ['ดูทุกประโยค', '查看全部句子'],
+    reviewCount: ['ทบทวน {n} ประโยคที่ติดดาว', '复习收藏的 {n} 句'],
+    prefsError: ['เก็บดาวและการตั้งค่าได้เฉพาะหน้านี้', '收藏和拼音设置仅本页有效'],
+    receipt: ['ดูผล', '通关记录'],
+    resend: ['ดูการส่ง', '查看提交'],
+    lastHeard: ['เพิ่งฟัง', '刚听完'],
+    title: ['ฟังแล้วพูดตาม', '听一听，跟着读'],
     shareNote: ['เมื่อฟังครบ ระบบจะส่งชื่อ LINE และชื่อบทเรียนให้ครู', '听完全部句子后，系统会把你的 LINE 昵称和课程名提交给老师。'],
     initial: ['แตะประโยคเพื่อฟัง', '点句子听发音'],
     joining: ['กำลังเชื่อมต่อ LINE', '正在连接 LINE'],
@@ -153,7 +286,6 @@ const copy = {
     guestResult: ['ฝึกในโหมดผู้เยี่ยมชม ไม่มีการส่งผล', '访客练习，未提交到老师端'],
     savedHint: ['เก็บความคืบหน้าในเครื่องแล้ว', '已保留本机进度'],
     noStorage: ['ห้ามปิดหน้านี้ก่อนส่งสำเร็จ', '本机无法保存，提交前请勿关闭'],
-    see: ['ดูผล', '查看结果']
 };
 let zh = false;
 function t(key, n) { return copy[key][zh ? 1 : 0].replace('{n}', String(n)); }
@@ -170,81 +302,344 @@ let notice = null;
 let noticeTimer;
 let dialogOrigin;
 
+// 练习模式、筛选、收藏与听完进度相互独立。只有主录音 ended 可以改变分数。
+const view = {
+    mode: 'th', filter: 'all', pinyin: false, stars: new Set(),
+    revealed: null, held: null, previousAll: null,
+    prefsChanged: false, pendingStars: new Set(), prefsError: false
+};
+const topics = [
+    ['ทักทาย', '问候'], ['แนะนำตัว', '自我介绍'],
+    ['นัดหมายและวันที่', '约见与日期'], ['ครอบครัวและเวลา', '家庭与时间'],
+    ['ชีวิตประจำวันและที่พัก', '日常与住处'], ['ถามทาง', '问路'],
+    ['ซื้อของ', '买东西'], ['ซื้อเสื้อผ้าและขึ้นรถ', '买衣服与乘车'],
+    ['เดินทางและแลกเงิน', '出行与换钱'], ['ไปรษณีย์และโทรศัพท์', '邮局与电话']
+];
+const chapters = topics.map((labels, i) => ({
+    number: i + 1, labels, ids: [...ids].slice(i * 10, i * 10 + 10)
+}));
+function chapterFor(id) { return chapters[Math.floor((id - 1) / 10)]; }
+function chapterCount(chapter) { return chapter.ids.filter(id => state.learned.has(id)).length; }
+function finished() { return ids.size > 0 && state.learned.size === ids.size; }
+function firstUnheard() { return [...ids].find(id => !state.learned.has(id)); }
+function node(tag, className, text) {
+    const elem = document.createElement(tag);
+    elem.className = className;
+    if (text !== undefined) elem.textContent = text;
+    return elem;
+}
 function renderList() {
     const fragment = document.createDocumentFragment();
-    for (const s of sentences) {
-        if (isTitle(s.id)) {
-            const header = document.createElement('li');
-            header.className = 'sentence-header';
-            for (const lang of ['zh', 'th']) {
-                const label = document.createElement('span');
-                label.lang = lang === 'zh' ? 'zh-CN' : 'th';
-                label.className = lang + '-text';
-                label.textContent = s[lang];
-                header.appendChild(label);
-            }
-            fragment.appendChild(header);
-            continue;
+    const choices = document.createDocumentFragment();
+    const byId = new Map(sentences.map(s => [s.id, s]));
+    for (const group of chapters) {
+        const range = group.ids[0] + '–' + group.ids[group.ids.length - 1];
+        group.heading = node('li', 'section-head');
+        group.heading.id = 'group-' + group.number;
+        const title = node('span', 'section-title');
+        group.numberText = node('span', 'range');
+        group.topic = node('span', 'topic');
+        group.meter = node('span', 'meter');
+        title.appendChild(group.numberText);
+        title.appendChild(group.topic);
+        group.heading.appendChild(title);
+        group.heading.appendChild(group.meter);
+        fragment.appendChild(group.heading);
+        const option = node('button', 'chapter-option');
+        group.option = option;
+        option.id = 'choose-' + group.number;
+        option.type = 'button';
+        option.appendChild(node('span', 'range', range));
+        group.choiceTopic = node('span','topic');
+        group.choiceMeter = node('span','meter');
+        option.appendChild(group.choiceTopic);
+        option.appendChild(group.choiceMeter);
+        option.onclick = () => jumpToChapter(group);
+        choices.appendChild(option);
+        for (const id of group.ids) {
+            const s = byId.get(id);
+            const row = $('row').content.cloneNode(true);
+            const wrap = row.querySelector('.card');
+            const card = row.querySelector('.sentence-item');
+            const label = row.querySelector('.text-content');
+            const star = row.querySelector('.favorite');
+            const reveal = row.querySelector('.reveal');
+            const chinese = row.querySelector('.zh-text');
+            const thai = row.querySelector('.th-text');
+            const phonetic = row.querySelector('.py-text');
+            const wave = row.querySelector('.blind-wave');
+            const revealLabel = reveal.querySelector('span');
+            card.id = 'item-' + id;
+            wrap.id = 'row-' + id;
+            star.id = 'star-' + id;
+            reveal.id = 'answer-' + id;
+            label.id = 'content-' + id;
+            reveal.setAttribute('aria-controls', label.id);
+            row.querySelector('.sentence-no').textContent = String(id).padStart(2, '0');
+            chinese.textContent = s.zh;
+            thai.textContent = thDisplay[id] || s.th;
+            phonetic.textContent = pinyin[id];
+            card.addEventListener('click', () => togglePlay(id));
+            star.onclick = () => markStar(id);
+            reveal.onclick = () => toggleAnswer(id);
+            cards.set(id, { card, wrap, star, reveal, revealLabel, chinese, thai, phonetic, wave, s });
+            fragment.appendChild(row);
         }
-        const row = $('row').content.cloneNode(true);
-        const card = row.querySelector('button');
-        card.id = 'item-' + s.id;
-        card.querySelector('.sentence-no').textContent = String(s.id).padStart(2, '0');
-        card.querySelector('.th-text').textContent = s.th;
-        card.querySelector('.zh-text').textContent = s.zh;
-        card.addEventListener('click', () => togglePlay(s.id));
-        cards.set(s.id, { card, s });
-        fragment.appendChild(row);
     }
     $('list').replaceChildren(fragment);
+    $('chapterChoices').replaceChildren(choices);
     $('total').textContent = '/' + ids.size;
 }
 
+function allowed(id) {
+    if (view.filter === 'stars') return view.stars.has(id);
+    if (view.filter === 'todo') return !state.learned.has(id) || view.held === id;
+    return true;
+}
 function paintCard(id) {
-    const { card, s } = cards.get(id);
+    const { card, wrap, star, reveal, revealLabel, chinese, thai, phonetic, wave, s } = cards.get(id);
+    const blind = view.mode === 'listen';
+    const open = blind && view.revealed === id;
+    const concealed = blind && !open;
     const playing = active?.id === id;
     const heard = state.learned.has(id);
+    const saved = view.stars.has(id);
+    wrap.hidden = !allowed(id);
+    wrap.classList.toggle('is-open', open);
+    wrap.classList.toggle('playing-now', playing);
+    wrap.classList.toggle('has-learned', heard);
     card.classList.toggle('playing-now', playing);
     card.classList.toggle('has-learned', heard);
-    card.setAttribute('aria-label', [id, zh ? s.zh : s.th, heard ? t('done') : '', t(playing ? 'stop' : 'play')].join(' '));
+    chinese.hidden = !(open || view.mode === 'zh');
+    thai.hidden = !(open || view.mode === 'th');
+    phonetic.hidden = !view.pinyin || concealed;
+    wave.hidden = !concealed;
+    reveal.hidden = !blind;
+    revealLabel.textContent = t(open ? 'hide' : 'reveal');
+    reveal.setAttribute('aria-expanded', String(open));
+    reveal.setAttribute('aria-label', revealLabel.textContent + ' ' + id);
+    star.setAttribute('aria-pressed', String(saved));
+    star.setAttribute('aria-label', t(saved ? 'removeStar' : 'addStar', id));
+    // 盲听时读屏提示也不含原文或拼音。
+    const spoken = [String(id), t(playing ? 'stop' : 'play')];
+    if (!chinese.hidden) spoken.push(s.zh);
+    if (!phonetic.hidden) spoken.push(pinyin[id]);
+    if (!thai.hidden) spoken.push(thai.textContent);
+    if (heard) spoken.push(t('done'));
+    card.setAttribute('aria-label', spoken.join(' · '));
 }
-function finished() { return ids.size > 0 && state.learned.size === ids.size; }
-function firstUnheard() { return [...ids].find(id => !state.learned.has(id)); }
+function drawGroups() {
+    let any = false;
+    for (const g of chapters) {
+        const groupDone = chapterCount(g);
+        const full = groupDone === g.ids.length;
+        const shown = g.ids.filter(allowed);
+        g.heading.hidden = !shown.length;
+        any ||= !!shown.length;
+        g.numberText.textContent = t('chapter', g.number);
+        const label = g.labels[zh ? 1 : 0];
+        g.topic.textContent = label;
+        g.choiceTopic.textContent = label;
+        g.option.setAttribute('aria-label', [g.numberText.textContent, label, groupDone + '/' + g.ids.length].join(' '));
+        g.heading.classList.toggle('cleared', full);
+        g.option.classList.toggle('cleared', full);
+        const text = (full ? '✓ ' : '') + groupDone + '/' + g.ids.length;
+        g.choiceMeter.textContent = text;
+        g.meter.textContent = view.filter === 'all' ? text :
+            (shown.length === 1 && shown[0] === view.held ? t('lastHeard') : '');
+    }
+    $('empty').hidden = any;
+    if (!any) {
+        const review = view.filter === 'stars';
+        $('emptyTitle').textContent = t(review ? 'blankStars' : 'allDone');
+        $('emptyHelp').textContent = t(review ? 'blankHelp' : 'allDoneHelp');
+        $('emptyIcon').setAttribute('href', review ? '#star' : '#tick');
+    }
+    for (const key of ['all','todo','stars']) {
+        $(key + 'Btn').setAttribute('aria-pressed', String(view.filter === key));
+    }
+    $('todoCount').textContent = ids.size - state.learned.size;
+    $('starCount').textContent = view.stars.size;
+}
 
 function drawProgress() {
     const count = state.learned.size;
     $('count').textContent = count;
     $('progressBar').style.width = (ids.size ? count * 100 / ids.size : 0) + '%';
-    const local = state.who === 'joining' ? 'joining' :
-        !state.canSave ? 'temporary' : count ? 'local' : 'initial';
+    const local = state.who === 'joining' ? 'joining' : !state.canSave ? 'temporary' :
+        view.prefsError ? 'prefsError' : count ? 'local' : 'initial';
     $('localState').textContent = t(local);
-    $('localState').classList.toggle('warn', !state.canSave);
+    $('localState').classList.toggle('warn', !state.canSave || view.prefsError);
     $('jump').hidden = !count || finished();
     if (!$('jump').hidden) $('jumpText').textContent = t('next', firstUnheard());
     $('shareNote').hidden = !state.canSend || finished();
     $('identityBar').hidden = state.who === 'joining' || state.canSend;
     $('identityText').textContent = t(state.who === 'guest' ? 'guest' : 'scope');
+    $('blindHint').hidden = view.mode !== 'listen';
+    $('pinyinBtn').setAttribute('aria-checked', String(view.pinyin));
+    drawGroups();
     drawResult();
+}
+function redraw() {
+    for (const id of ids) paintCard(id);
+    drawProgress();
 }
 function updateHeaderHeight() {
     document.documentElement.style.setProperty('--header', $('lessonHeader').offsetHeight + 'px');
 }
-function language(chinese) {
-    // 切换时固定当前句子的位置，避免长句换行把学生带回列表顶部。
-    const top = $('lessonHeader').getBoundingClientRect().bottom;
-    const anchor = [...cards.values()].find(({ card }) => card.getBoundingClientRect().bottom > top)?.card;
-    const y = anchor?.getBoundingClientRect().top;
-    zh = chinese;
-    document.documentElement.lang = zh ? 'zh-CN' : 'th';
-    $('thBtn').setAttribute('aria-pressed', String(!zh));
-    $('zhBtn').setAttribute('aria-pressed', String(zh));
-    for (const node of document.querySelectorAll('[data-text]')) node.textContent = t(node.dataset.text);
-    for (const id of ids) paintCard(id);
-    drawProgress();
-    updateHeaderHeight();
-    if (notice) $('noticeText').textContent = t(notice.key, notice.id);
-    if (anchor && window.scrollY > 0) window.scrollBy(0, anchor.getBoundingClientRect().top - y);
+function firstVisible() {
+    const top = Math.max(0, $('lessonHeader').getBoundingClientRect().bottom);
+    for (const [id, item] of cards) {
+        if (!item.wrap.hidden && item.wrap.getBoundingClientRect().bottom > top) return id;
+    }
+    return null;
 }
+function keepPosition(change, anchor) {
+    const id = anchor || (window.scrollY > 0 ? firstVisible() : null);
+    const row = cards.get(id)?.wrap;
+    const before = row?.getBoundingClientRect().top;
+    change();
+    if (row && !row.hidden && window.scrollY > 0) {
+        const offset = row.getBoundingClientRect().top - before;
+        if (offset) window.scrollBy(0, offset);
+    }
+}
+function clearAnswer() {
+    view.held = null;
+    view.revealed = null;
+}
+function changeMode(mode) {
+    keepPosition(() => {
+        if (view.mode !== mode) {
+            view.revealed = null;
+            if (active?.id !== view.held) view.held = null;
+        }
+        view.mode = mode;
+        if (mode !== 'listen') zh = mode === 'zh';
+        document.documentElement.lang = zh ? 'zh-CN' : 'th';
+        for (const m of ['th','zh','listen']) $(m + 'Btn').setAttribute('aria-pressed', String(m === mode));
+        for (const n of document.querySelectorAll('[data-text]')) n.textContent = t(n.dataset.text);
+        if (notice) $('noticeText').textContent = t(notice.key, notice.id);
+        redraw();
+        if (active && !allowed(active.id)) suspend();
+        updateHeaderHeight();
+    });
+}
+function selectFilter(next, goTop = true) {
+    if (view.filter === 'all' && next !== 'all') view.previousAll = window.scrollY > 0 ? firstVisible() : null;
+    suspend();
+    hideNotice();
+    clearAnswer();
+    view.filter = next;
+    redraw();
+    if (!goTop) return;
+    if (next === 'all' && view.previousAll && cards.has(view.previousAll)) {
+        cards.get(view.previousAll).card.scrollIntoView({ block:'start' });
+        view.previousAll = null;
+    } else window.scrollTo(0, 0);
+}
+function jumpToChapter(group) {
+    closePanel($('chapterDialog'));
+    selectFilter('all', false);
+    view.previousAll = null;
+    group.heading.scrollIntoView({block:'start'});
+    cards.get(group.ids[0]).card.focus({preventScroll:true});
+}
+function toggleAnswer(id) {
+    if (view.mode !== 'listen' || !allowed(id)) return;
+    keepPosition(() => {
+        const previous = view.revealed;
+        view.revealed = previous === id ? null : id;
+        if (previous && previous !== id) paintCard(previous);
+        paintCard(id);
+    }, id);
+}
+function prepareCardPlay(id) {
+    // “未听”中暂留刚听完的盲听题，便于核对答案。开始下一题时移走上一题。
+    if (view.mode !== 'listen' && !view.held) return;
+    const old = [view.held, view.revealed].filter(n => n && n !== id);
+    if (!old.length) return;
+    keepPosition(() => {
+        if (view.held !== id) view.held = null;
+        if (view.revealed !== id) view.revealed = null;
+        for (const previous of old) paintCard(previous);
+        drawGroups();
+    }, id);
+}
+
+// 与 V1.1 的进度分开存储，收藏和拼音偏好不会发送给服务器。
+function prefsKey() { return state.key + ':study:2'; }
+function syncPrefs() {
+    if (!state.key) return;
+    try {
+        let previous;
+        const raw = localStorage.getItem(prefsKey());
+        try { if (raw) previous = JSON.parse(raw); } catch { /* 跳过坏记录 */ }
+        const saved = previous?.v === 2 && Array.isArray(previous.stars) ? previous.stars : [];
+        const merged = new Set(saved.filter(id => ids.has(id)));
+        for (const id of view.pendingStars) {
+            if (view.stars.has(id)) merged.add(id);
+            else merged.delete(id);
+        }
+        view.stars = merged;
+        if (!view.prefsChanged) view.pinyin = previous?.v === 2 && previous.pinyin === true;
+        if (view.pendingStars.size || view.prefsChanged) {
+            localStorage.setItem(prefsKey(), JSON.stringify({
+                v:2, stars:[...view.stars].sort((a,b) => a-b), pinyin:view.pinyin
+            }));
+            view.pendingStars.clear();
+            view.prefsChanged = false;
+        }
+        view.prefsError = false;
+    } catch { view.prefsError = true; }
+    if (active && !allowed(active.id)) suspend();
+}
+function markStar(id) {
+    if (view.stars.has(id)) view.stars.delete(id);
+    else view.stars.add(id);
+    view.pendingStars.add(id);
+    syncPrefs();
+    if (!allowed(id)) {
+        if (active?.id === id) suspend();
+        if (view.revealed === id) view.revealed = null;
+    }
+    redraw();
+    // 收藏只改变星标，正常点读不中断，也不覆盖音频报错提示。
+    if (!allowed(id)) {
+        const next = [...ids].find(i => i > id && allowed(i)) ?? [...ids].reverse().find(allowed);
+        (next ? cards.get(next).star : $('showAll')).focus({preventScroll:true});
+    }
+}
+function togglePinyin() {
+    keepPosition(() => {
+        view.pinyin = !view.pinyin;
+        view.prefsChanged = true;
+        syncPrefs();
+        redraw();
+    });
+}
+
+function openChapterDialog() {
+    const picker = $('chapterDialog');
+    if (picker.open) return;
+    suspend();
+    hideNotice();
+    if (typeof picker.showModal === 'function') picker.showModal();
+    else {
+        picker.setAttribute('open', '');
+        picker.dataset.fallback = 'true';
+        $('closeChapters').focus();
+    }
+}
+function closePanel(panel) {
+    if (typeof panel.close === 'function') panel.close();
+    else {
+        panel.removeAttribute('open');
+        delete panel.dataset.fallback;
+        $('chaptersBtn').focus();
+    }
+}
+
 function hideNotice() {
     clearTimeout(noticeTimer);
     $('notice').hidden = true;
@@ -255,6 +650,7 @@ function notify(key, id, canRetry = true) {
     notice = { key, id };
     $('noticeText').textContent = t(key, id);
     $('audioRetry').hidden = !canRetry;
+    $('notice').classList.toggle('reward', key === 'cleared');
     $('notice').hidden = false;
     if (!canRetry) noticeTimer = setTimeout(hideNotice, 3400);
 }
@@ -303,6 +699,7 @@ function togglePlay(id) {
         return;
     }
     cancelAudio();
+    prepareCardPlay(id);
     if (last?.id !== id) last = null;
     const useB = last?.track === 'A' && (unavailableB.get(id) || 0) <= Date.now();
     startAudio(id, useB ? 'B' : 'A');
@@ -403,6 +800,9 @@ function saveProgress() {
 function completeSentence(id) {
     const first = !state.learned.has(id);
     if (!first) { playEffect('bubble'); return; }
+    const group = chapterFor(id);
+    if (view.filter === 'todo' && view.mode === 'listen') view.held = id;
+    const hadFocus = document.activeElement === cards.get(id).card;
     state.learned.add(id);
     paintCard(id);
     saveProgress();
@@ -415,6 +815,11 @@ function completeSentence(id) {
         playEffect('win');
     } else {
         playEffect('ding');
+        if (chapterCount(group) === group.ids.length) notify('cleared', group.number, false);
+        if (hadFocus && !allowed(id)) {
+            const next = [...ids].find(i => i > id && allowed(i)) ?? firstUnheard();
+            if (next) cards.get(next).card.focus({preventScroll:true});
+        }
     }
 }
 
@@ -425,7 +830,12 @@ function drawResult() {
         state.who === 'joining' ? 'joining' : !state.canSend ? 'login' : sync;
     const warn = !['sent', 'sending', 'joining'].includes(result);
     $('summary').classList.toggle('warn', warn);
-    $('summary').textContent = t(result) + ' · ' + t('see');
+    $('summary').textContent = t(warn ? 'resend' : 'receipt');
+    $('summary').setAttribute('aria-label', t(result) + ' · ' + $('summary').textContent);
+    $('winOther').textContent = copy.win[zh ? 0 : 1];
+    $('winOther').lang = zh ? 'th' : 'zh-CN';
+    $('reviewStars').hidden = !view.stars.size;
+    $('reviewStars').textContent = t('reviewCount', view.stars.size);
     $('finalScore').textContent = ids.size + ' / ' + ids.size;
     $('userName').textContent = state.name;
     if (state.avatar && $('userImg').getAttribute('src') !== state.avatar) {
@@ -539,7 +949,8 @@ async function connect() {
     const hadNew = state.learned.size > 0 && !finished();
     const stored = readSaved();
     saveProgress();
-    drawProgress();
+    syncPrefs();
+    redraw();
     if (finished()) {
         requestUpload();
         if (hadNew && stored?.ids.size !== ids.size && !dialog.open) showResult();
@@ -617,14 +1028,24 @@ async function requestUpload() {
     }
 }
 
-$('thBtn').onclick = () => language(false);
-$('zhBtn').onclick = () => language(true);
+for (const mode of ['th','zh','listen']) $(mode + 'Btn').onclick = () => changeMode(mode);
+for (const filter of ['all','todo','stars']) $(filter + 'Btn').onclick = () => selectFilter(filter);
+$('showAll').onclick = () => selectFilter('all');
+$('pinyinBtn').onclick = togglePinyin;
+$('chaptersBtn').onclick = openChapterDialog;
+$('closeChapters').onclick = () => closePanel($('chapterDialog'));
+$('reviewStars').onclick = () => { closeResult(); selectFilter('stars'); };
 $('jump').onclick = () => {
-    const card = cards.get(firstUnheard())?.card;
-    if (card) {
-        card.focus({ preventScroll: true });
-        card.scrollIntoView({ block: 'start' });
-    }
+    const id = firstUnheard();
+    if (!id) return;
+    if (view.filter !== 'all') selectFilter('all', false);
+    const {card} = cards.get(id);
+    card.focus({ preventScroll:true });
+    card.scrollIntoView({ block:'start' });
+};
+$('review').onclick = () => {
+    closeResult();
+    if (view.filter === 'todo') selectFilter('all');
 };
 $('audioRetry').onclick = () => { if (notice) togglePlay(notice.id); };
 $('dismiss').onclick = hideNotice;
@@ -632,7 +1053,6 @@ $('summary').onclick = showResult;
 $('userImg').onload = () => { $('userImg').hidden = false; $('medal').hidden = true; };
 $('userImg').onerror = () => { $('userImg').hidden = true; $('medal').hidden = false; };
 $('retryUpload').onclick = requestUpload;
-$('review').onclick = closeResult;
 $('identityBtn').onclick = () => {
     if (state.canSave || !state.learned.size || window.confirm(t('refresh'))) location.reload();
 };
@@ -642,10 +1062,17 @@ $('returnLine').onclick = () => {
     try { window.liff.closeWindow(); } catch { /* 外部浏览器仍可复习 */ }
 };
 window.addEventListener('storage', event => {
-    if (!state.key || event.key !== state.key) return;
+    if (!state.key) return;
+    if (event.key === prefsKey()) {
+        syncPrefs();
+        redraw();
+        return;
+    }
+    if (event.key !== state.key) return;
     const other = readSaved();
     if (!other) return;
     mergeSaved(other);
+    if (active && !allowed(active.id)) suspend();
     if (state.learned.size > other.ids.size || (state.sent && !other.sent)) saveProgress();
     drawProgress();
     if (finished() && !state.sent && other.ids.size !== ids.size) requestUpload();
@@ -666,6 +1093,6 @@ window.addEventListener('resize', updateHeaderHeight);
 if (window.ResizeObserver) new ResizeObserver(updateHeaderHeight).observe($('lessonHeader'));
 
 renderList();
-language(false);
+changeMode('th');
 connect();
 })();
