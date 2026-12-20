@@ -1,4 +1,4 @@
-/* 中文点读 V2.1 · 只需静态托管。页面内只使用原项目的公开 anon key。
+/* 中文点读 V2.3 · 只需静态托管。页面内只使用原项目的公开 anon key。
  * 作业编号必须与 Supabase 函数保持一致。重新布置同一套题时，两处一起换编号。
  */
 (() => {
@@ -116,110 +116,6 @@ const sentences = [
     { id: 100, th: "เขาปิดเครื่องแล้ว", zh: "她关机了，" }
 ];
 
-// 逐句拼音，按原录音编号关联。轻声不标调，“一、不”按本句读音标调。
-const pinyin = {
-    1: "Nǐ hǎo!",
-    2: "Nǐ hǎo ma?",
-    3: "Wǒ hěn hǎo.",
-    4: "Wǒ yě hěn hǎo.",
-    5: "Nǐ zǎo!",
-    6: "Nǐ shēntǐ hǎo ma?",
-    7: "Xièxie.",
-    8: "Zàijiàn.",
-    9: "Nǐ gōngzuò máng ma?",
-    10: "Hěn máng, nǐ ne?",
-    11: "Wǒ bú tài máng.",
-    12: "Nǐ bàba māma shēntǐ hǎo ma?",
-    13: "Wǒ jiào Mǎlì.",
-    14: "Rènshi nǐ wǒ hěn gāoxìng.",
-    15: "Nín guìxìng?",
-    16: "Nǐ jiào shénme míngzi?",
-    17: "Tā xìng shénme?",
-    18: "Tā bú shì lǎoshī, tā shì xuésheng.",
-    19: "Tā shì shéi?",
-    20: "Wǒ jièshào yíxià.",
-    21: "Nǐ qù nǎ?",
-    22: "Zhāng lǎoshī zài jiā ma?",
-    23: "Wǒ shì Zhāng lǎoshī de xuésheng.",
-    24: "Qǐng jìn.",
-    25: "Jīntiān jǐ hào?",
-    26: "Jīntiān bā hào.",
-    27: "Jīntiān bú shì xīngqīsì, zuótiān xīngqīsì.",
-    28: "Wǎnshang nǐ zuò shénme?",
-    29: "Nǐ de shēngrì shì jǐ yuè jǐ hào?",
-    30: "Wǒmen shàngwǔ qù tā jiā hǎo ma?",
-    31: "Nǐ jiā yǒu jǐ kǒu rén?",
-    32: "Nǐ māma zuò shénme gōngzuò?",
-    33: "Tā zài dàxué gōngzuò.",
-    34: "Wǒ jiā yǒu bàba, māma hé yí ge dìdi.",
-    35: "Gēge jiéhūn le.",
-    36: "Tāmen méiyǒu háizi.",
-    37: "Xiànzài jǐ diǎn?",
-    38: "Xiànzài qī diǎn èrshíwǔ fēn.",
-    39: "Nǐ jǐ diǎn shàngkè?",
-    40: "Chà yí kè bā diǎn qù.",
-    41: "Wǒ qù chīfàn.",
-    42: "Wǒmen shénme shíhou qù?",
-    43: "Tài zǎo le.",
-    44: "Wǒ yě liù diǎn bàn qǐchuáng.",
-    45: "Nǐ zhù zài nǎr?",
-    46: "Wǒ zhù zài liúxuéshēng sùshè.",
-    47: "Duōshao hào fángjiān?",
-    48: "Nǐ jiā zài nǎr?",
-    49: "Huānyíng nǐ qù wán.",
-    50: "Tā cháng qù.",
-    51: "Wǒmen yìqǐ qù ba.",
-    52: "Nà tài hǎo le.",
-    53: "Bā hào lóu zài yóujú pángbiān.",
-    54: "Qù bā hào lóu zěnme zǒu?",
-    55: "Nà ge lóu jiù shì bā hào lóu.",
-    56: "Qǐngwèn, yóujú zài nǎr?",
-    57: "Wǎng qián zǒu jiù shì yóujú.",
-    58: "Yóujú lí zhè yuǎn bu yuǎn?",
-    59: "Bǎihuò dàlóu zài shénme dìfang?",
-    60: "Zài nǎr zuò chē?",
-    61: "Nín yào shénme?",
-    62: "Píngguǒ duōshao qián yì jīn?",
-    63: "Qī kuài wǔ yì jīn.",
-    64: "Nín yào duōshao?",
-    65: "Nín hái yào bié de ma?",
-    66: "Bú yào le.",
-    67: "Wǒ yào mǎi júzi.",
-    68: "Nín chángchang.",
-    69: "Tiān lěng le.",
-    70: "Wǒ xiǎng mǎi jiàn máoyī.",
-    71: "Xīngqītiān qù, zěnmeyàng?",
-    72: "Xīngqītiān rén duō.",
-    73: "Wǒ kànkan nà jiàn máoyī.",
-    74: "Zhè jiàn máoyī wǒ kěyǐ shìshi ma?",
-    75: "Zhè jiàn máoyī bú dà yě bù xiǎo.",
-    76: "Hǎo jí le!",
-    77: "Zhè lù chē dào Tiān'ānmén ma?",
-    78: "Wǒ mǎi liǎng zhāng piào.",
-    79: "Gěi nǐ wǔ kuài qián.",
-    80: "Dào Tiān'ānmén hái yǒu jǐ zhàn?",
-    81: "Wǒ huì shuō yìdiǎn Hànyǔ.",
-    82: "Tiān'ānmén dào le.",
-    83: "Qù Yǔyán Dàxué yào huàn chē ma?",
-    84: "Huàn jǐ lù chē?",
-    85: "Qián dōu huā le.",
-    86: "Tīngshuō fàndiàn li kěyǐ huàn qián.",
-    87: "Zhè néng bu néng huàn qián?",
-    88: "Nín dài de shénme qián?",
-    89: "Qǐng nín zài zhè xiě yíxià qiánshù.",
-    90: "Qǐng shǔ yi shǔ.",
-    91: "Shíjiān bù zǎo le.",
-    92: "Wǒmen kuài zǒu ba.",
-    93: "Zhè shì xīn chū de míngxìnpiàn.",
-    94: "Hái yǒu hǎokàn de ma?",
-    95: "Zhè jǐ zhǒng zěnmeyàng?",
-    96: "Qǐng nǐ bāng wǒ tiāo jǐ zhǒng.",
-    97: "Yì zhǒng mǎi yí tào ba.",
-    98: "Shǒujī méi diàn le.",
-    99: "Nǐ dǎtōng diànhuà le ma?",
-    100: "Tā guānjī le."
-};
-
 // 原始教材不变。泰文展示时明确“斤”对应半公斤，避免把价格误读成每公斤。
 const thDisplay = {
     62: 'แอปเปิลครึ่งกิโลราคาเท่าไร',
@@ -234,7 +130,6 @@ const dialog = $('congrats-overlay');
 const copy = {
     listen: ['ฝึกฟัง', '盲听'],
     listenTip: ['ฟังก่อน แล้วแตะ “เฉลย” เพื่อดูคำตอบ', '先听，再点「答案」核对。'],
-    pinyin: ['พินอิน', '拼音'],
     all: ['ทั้งหมด', '全部'],
     todo: ['ยังไม่ฟัง', '未听'],
     stars: ['ทบทวน', '复习'],
@@ -252,7 +147,7 @@ const copy = {
     allDoneHelp: ['กลับไปฟังซ้ำ หรือทบทวนประโยคที่ติดดาวไว้', '可回到全部句子重听，或复习已收藏的难句。'],
     backAll: ['ดูทุกประโยค', '查看全部句子'],
     reviewCount: ['ทบทวน {n} ประโยคที่ติดดาว', '复习收藏的 {n} 句'],
-    prefsError: ['เก็บดาวและการตั้งค่าได้เฉพาะหน้านี้', '收藏和拼音设置仅本页有效'],
+    prefsError: ['เก็บดาวได้เฉพาะหน้านี้', '收藏仅本页有效'],
     receipt: ['ดูผล', '通关记录'],
     resend: ['ดูการส่ง', '查看提交'],
     title: ['แตะเพื่อฟัง แตะซ้ำเพื่อหยุด', '点句子播放，再点停止'],
@@ -264,7 +159,8 @@ const copy = {
     guest: ['โหมดฝึกเท่านั้น · แตะเพื่อเชื่อมต่อ LINE', '当前仅本机练习 · 点此重连 LINE'],
     scope: ['กรุณาอนุญาตข้อมูล LINE · แตะเพื่อเชื่อมต่อใหม่', '请授权 LINE 资料 · 点此重新连接'],
     refresh: ['หน้านี้บันทึกไม่ได้ หากเปิดใหม่จะเสียความคืบหน้า ต้องการเปิดใหม่ไหม', '当前无法保存，重新连接会丢失本页进度。仍要重新连接吗？'],
-    next: ['ไปข้อ {n}', '继续第 {n} 句'],
+    jump: ['ไปข้อ', '跳到'],
+    jumpLabel: ['ไปยังข้อ {n} ที่ยังฟังไม่จบ', '跳到第 {n} 句，第一句未听完的内容'],
     play: ['ฟัง', '播放'], stop: ['หยุด', '停止'], done: ['ฟังแล้ว', '已听完'],
     fallback: ['ข้อ {n} ใช้เสียงหลักแทนเสียง B', '第 {n} 句的 B 音轨不可用，已切回 A 轨'],
     blocked: ['แตะอีกครั้งเพื่อเล่นข้อ {n}', '手机暂停了声音，请再点第 {n} 句'],
@@ -304,9 +200,9 @@ let dialogOrigin;
 
 // 练习模式、筛选、收藏与听完进度相互独立。只有主录音 ended 可以改变分数。
 const view = {
-    mode: 'th', filter: 'all', pinyin: false, stars: new Set(),
+    mode: 'th', filter: 'all', stars: new Set(),
     swapped: new Set(), revealed: null, held: null, previousAll: null,
-    prefsChanged: false, pendingStars: new Set(), prefsError: false
+    pendingStars: new Set(), prefsError: false
 };
 function finished() { return ids.size > 0 && state.learned.size === ids.size; }
 function firstUnheard() { return [...ids].find(id => !state.learned.has(id)); }
@@ -327,9 +223,7 @@ function renderList() {
         const eyeLabel = row.querySelector('.answer-label');
         const chinese = row.querySelector('.zh-text');
         const thai = row.querySelector('.th-text');
-        const phonetic = row.querySelector('.py-text');
         const wave = row.querySelector('.blind-wave');
-        const mark = row.querySelector('.heard');
         card.id = 'item-' + id;
         wrap.id = 'row-' + id;
         star.id = 'star-' + id;
@@ -339,12 +233,11 @@ function renderList() {
         row.querySelector('.sentence-no').textContent = String(id).padStart(2, '0');
         chinese.textContent = s.zh;
         thai.textContent = thDisplay[id] || s.th;
-        phonetic.textContent = pinyin[id];
         card.addEventListener('click', () => togglePlay(id));
         star.onclick = () => markStar(id);
         change.onclick = () => toggleLine(id);
         cards.set(id, { card, wrap, star, change, target, eye, eyeIcon, eyeLabel,
-            chinese, thai, phonetic, wave, mark, s });
+            chinese, thai, wave, s });
         fragment.appendChild(row);
     }
     $('list').replaceChildren(fragment);
@@ -359,7 +252,7 @@ function allowed(id) {
 
 function paintCard(id) {
     const { card, wrap, star, change, target, eye, eyeIcon, eyeLabel,
-        chinese, thai, phonetic, wave, mark, s } = cards.get(id);
+        chinese, thai, wave, s } = cards.get(id);
     const blind = view.mode === 'listen';
     const open = blind && view.revealed === id;
     const concealed = blind && !open;
@@ -375,13 +268,7 @@ function paintCard(id) {
     card.classList.toggle('has-learned', heard);
     chinese.hidden = !(open || showChinese);
     thai.hidden = !(open || (!blind && !showChinese));
-    phonetic.hidden = !view.pinyin || concealed;
     wave.hidden = !concealed;
-
-    // 每句只有一个勾，放在当前正文或波形的末尾。拼音和泰语译文另起一行。
-    const line = concealed ? wave : (open || showChinese) ? chinese : thai;
-    if (mark.parentNode !== line) line.appendChild(mark);
-    mark.hidden = !heard;
 
     target.hidden = blind;
     eye.hidden = !blind;
@@ -402,7 +289,6 @@ function paintCard(id) {
     star.setAttribute('aria-label', t(saved ? 'removeStar' : 'addStar', id));
     const spoken = [String(id), t(playing ? 'stop' : 'play')];
     if (!chinese.hidden) spoken.push(s.zh);
-    if (!phonetic.hidden) spoken.push(pinyin[id]);
     if (!thai.hidden) spoken.push(thDisplay[id] || s.th);
     if (heard) spoken.push(t('done'));
     card.setAttribute('aria-label', spoken.join(' · '));
@@ -431,18 +317,107 @@ function drawProgress() {
         view.prefsError ? 'prefsError' : count ? 'local' : 'initial';
     $('localState').textContent = t(local);
     $('localState').classList.toggle('warn', !state.canSave || view.prefsError);
-    $('jump').hidden = !count || finished();
-    if (!$('jump').hidden) $('jumpText').textContent = t('next', firstUnheard());
+    const next = firstUnheard();
+    $('jump').hidden = next === undefined;
+    if (next !== undefined) {
+        $('jumpText').textContent = t('jump');
+        $('jumpNo').textContent = String(next);
+        $('jump').setAttribute('aria-label', t('jumpLabel', next));
+    }
     $('shareNote').hidden = !state.canSend || finished();
     $('identityBar').hidden = state.who === 'joining' || state.canSend;
     $('identityText').textContent = t(state.who === 'guest' ? 'guest' : 'scope');
     $('blindHint').hidden = view.mode !== 'listen';
-    $('pinyinBtn').setAttribute('aria-checked', String(view.pinyin));
     drawFilters();
     drawResult();
 }
+// 按浏览器实际排出的行数选字号，保留原来的行高比例和中泰文断行规则。
+// 每轮先读完所有尺寸，再一起写字号，避免在 100 张卡片之间反复触发布局。
+function fitSentences(rows = cards.values(), force = false) {
+    if (typeof window.getComputedStyle !== 'function') return;
+    let pending = [];
+    for (const row of rows) {
+        const { wrap, chinese, thai } = row;
+        if (wrap.hidden || (chinese.hidden && thai.hidden)) {
+            row.fitted = '';
+            continue;
+        }
+        const visible = chinese.hidden ? 'th' : thai.hidden ? 'zh' : 'both';
+        if (!force && row.fitted === visible) continue;
+        row.fitted = visible;
+        for (const el of [chinese, thai]) {
+            if (el.hidden) continue;
+            el.style.fontSize = '';
+            pending.push({ el, row, lower: el === chinese ? 22 : 20, bestLines: Infinity, bestSize: '' });
+        }
+    }
+
+    // 只在减少行数时采用较小字号。再缩仍是两行的长句，优先保留原字号。
+    for (let step = 0; pending.length; step++) {
+        const changes = [];
+        const again = [];
+        for (const entry of pending) {
+            const { el, row } = entry;
+            const bounds = el.getBoundingClientRect();
+            if (!bounds.width || !bounds.height) {
+                row.fitted = '';
+                continue;
+            }
+            const style = window.getComputedStyle(el);
+            const size = parseFloat(style.fontSize);
+            const lineHeight = parseFloat(style.lineHeight);
+            if (!(size > 0 && lineHeight > 0)) continue;
+            const lines = Math.max(1, Math.round(bounds.height / lineHeight));
+            if (lines < entry.bestLines) {
+                entry.bestLines = lines;
+                entry.bestSize = el.style.fontSize;
+            }
+            // 小屏原字号和盲听译文可能已小于下限，不再压缩。
+            if (lines > 1 && size > entry.lower && step < 6) {
+                changes.push([el, Math.max(entry.lower, size - 0.5) + 'px']);
+                again.push(entry);
+            } else if (el.style.fontSize !== entry.bestSize) {
+                changes.push([el, entry.bestSize]);
+            }
+        }
+        for (const [el, value] of changes) el.style.fontSize = value;
+        pending = again;
+    }
+}
+
+let fitQueued = false;
+function scheduleFit() {
+    if (fitQueued) return;
+    const run = () => {
+        fitQueued = false;
+        keepPosition(() => fitSentences(cards.values(), true));
+    };
+    fitQueued = true;
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    else run();
+}
+
+function watchTextLayout() {
+    window.addEventListener('resize', scheduleFit);
+    if (window.ResizeObserver) {
+        let lastWidth;
+        const observer = new ResizeObserver(entries => {
+            const width = entries[0].contentRect.width;
+            if (width !== lastWidth) {
+                lastWidth = width;
+                scheduleFit();
+            }
+        });
+        observer.observe($('list'));
+    }
+    // 首次使用中文字体、手写字体替换系统字体或设备转屏时重新排版。
+    document.fonts?.ready?.then(scheduleFit);
+    document.fonts?.addEventListener?.('loadingdone', scheduleFit);
+}
+
 function redraw() {
     for (const id of ids) paintCard(id);
+    fitSentences();
     drawProgress();
 }
 function updateHeaderHeight() {
@@ -479,7 +454,8 @@ function changeMode(mode) {
             if (active?.id !== view.held) view.held = null;
         }
         view.mode = mode;
-        if (mode !== 'listen') zh = mode === 'zh';
+        // 盲听始终用泰语操作。展开答案时保留中文原句和泰文译文。
+        zh = mode === 'zh';
         document.documentElement.lang = zh ? 'zh-CN' : 'th';
         for (const m of ['th','zh','listen']) $(m + 'Btn').setAttribute('aria-pressed', String(m === mode));
         for (const n of document.querySelectorAll('[data-text]')) n.textContent = t(n.dataset.text);
@@ -514,6 +490,7 @@ function toggleLine(id) {
             else view.swapped.add(id);
         }
         paintCard(id);
+        fitSentences([cards.get(id)], true);
     }, id);
     // 靠近屏幕底部时，只滚动被底栏遮住的部分，保留长句的开头。
     const rect = cards.get(id).wrap.getBoundingClientRect();
@@ -523,7 +500,7 @@ function toggleLine(id) {
     if (delta > 0) window.scrollBy(0, delta);
 }
 
-// 在“未听”列表短暂保留刚完成的一行，让学生看到勾和绿色；盲听留到下一题以便核对。
+// 在“未听”列表短暂保留刚完成的一行，让学生看到绿色反馈。盲听留到下一题以便核对。
 let doneTimer;
 function releaseHeardSoon(id) {
     if (view.held !== id || view.mode === 'listen' || view.filter !== 'todo') return;
@@ -554,7 +531,7 @@ function prepareCardPlay(id) {
     }, id);
 }
 
-// 与 V1.1 的进度分开存储，收藏和拼音偏好不会发送给服务器。
+// 与 V1.1 的进度分开存储，只读取收藏的编号，沿用旧版存档，忽略其余字段。
 function prefsKey() { return state.key + ':study:2'; }
 function syncPrefs() {
     if (!state.key) return;
@@ -569,13 +546,11 @@ function syncPrefs() {
             else merged.delete(id);
         }
         view.stars = merged;
-        if (!view.prefsChanged) view.pinyin = previous?.v === 2 && previous.pinyin === true;
-        if (view.pendingStars.size || view.prefsChanged) {
+        if (view.pendingStars.size) {
             localStorage.setItem(prefsKey(), JSON.stringify({
-                v:2, stars:[...view.stars].sort((a,b) => a-b), pinyin:view.pinyin
+                v:2, stars:[...view.stars].sort((a,b) => a-b)
             }));
             view.pendingStars.clear();
-            view.prefsChanged = false;
         }
         view.prefsError = false;
     } catch { view.prefsError = true; }
@@ -597,15 +572,6 @@ function markStar(id) {
         (next ? cards.get(next).star : $('showAll')).focus({preventScroll:true});
     }
 }
-function togglePinyin() {
-    keepPosition(() => {
-        view.pinyin = !view.pinyin;
-        view.prefsChanged = true;
-        syncPrefs();
-        redraw();
-    });
-}
-
 function hideNotice() {
     clearTimeout(noticeTimer);
     $('notice').hidden = true;
@@ -991,12 +957,17 @@ async function requestUpload() {
 for (const mode of ['th','zh','listen']) $(mode + 'Btn').onclick = () => changeMode(mode);
 for (const filter of ['all','todo','stars']) $(filter + 'Btn').onclick = () => selectFilter(filter);
 $('showAll').onclick = () => selectFilter('all');
-$('pinyinBtn').onclick = togglePinyin;
 $('reviewStars').onclick = () => { closeResult(); selectFilter('stars'); };
 $('jump').onclick = () => {
     const id = firstUnheard();
     if (!id) return;
     if (view.filter !== 'all') selectFilter('all', false);
+    // 跳到下一道盲听题时也要先盖住答案，保留当前练习模式。
+    if (view.mode === 'listen' && view.revealed) {
+        const prev = view.revealed;
+        view.revealed = null;
+        paintCard(prev);
+    }
     const {card} = cards.get(id);
     card.focus({ preventScroll:true });
     card.scrollIntoView({ block:'start' });
@@ -1052,5 +1023,6 @@ if (window.ResizeObserver) new ResizeObserver(updateHeaderHeight).observe($('les
 
 renderList();
 changeMode('th');
+watchTextLayout();
 connect();
 })();

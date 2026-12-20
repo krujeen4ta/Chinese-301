@@ -8,14 +8,13 @@
   <meta property="og:title" content="汉语会话301">
   <meta property="og:description" content="แตะเพื่อฟัง ฝึกพูดตาม และเก็บประโยคที่อยากทบทวน">
   <title>汉语会话 301 · Chinese for SDU</title>
-  <link rel="stylesheet" href="style.css?v=2.1">
-  <script defer src="script.js?v=2.1"></script>
+  <link rel="stylesheet" href="style.css?v=2.3">
+  <script defer src="script.js?v=2.3"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
     <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5.5 5.5L20 7"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
-    <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
     <symbol id="headphones" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></symbol>
     <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5 15 9l7 .9-5.1 4.9 1.3 7L12 18.4l-6.2 3.4 1.3-7L2 9.9 9 9Z"/></symbol>
     <symbol id="all" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></symbol>
@@ -34,14 +33,11 @@
         <div class="score-board" id="totalScore" aria-live="polite" aria-atomic="true"><strong id="count">0</strong><span id="total">/100</span></div>
       </div>
       <div class="progress-container"><div id="progressBar"></div></div>
-      <div class="modes" role="group" aria-label="โหมดการฝึก / 练习方式">
+      <div class="modes" role="group" aria-label="โหมดการฝึกและการนำทาง / 练习方式和跳转">
         <button id="thBtn" type="button" lang="th" aria-pressed="true">ไทย</button>
-        <button id="zhBtn" type="button" lang="zh-CN" aria-pressed="false">中文</button>
+        <button id="zhBtn" type="button" lang="zh-CN" aria-label="中文" aria-pressed="false">中</button>
         <button id="listenBtn" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#headphones"/></svg><span data-text="listen">ฝึกฟัง</span></button>
-      </div>
-      <div class="tools">
-        <button id="pinyinBtn" type="button" role="switch" aria-checked="false"><span data-text="pinyin"></span><span class="switch" aria-hidden="true"></span></button>
-        <button id="jump" type="button" hidden><span id="jumpText"></span><svg aria-hidden="true"><use href="#go"/></svg></button>
+        <button id="jump" type="button" aria-label="ไปยังข้อ 1 ที่ยังฟังไม่จบ"><span id="jumpText">ไปข้อ</span> <span id="jumpNo">1</span></button>
         <button id="summary" type="button" hidden></button>
       </div>
     </header>
@@ -69,24 +65,24 @@
 
   <template id="row">
     <li class="card">
-      <button class="sentence-item" type="button">
+      <button type="button" class="favorite" aria-pressed="false">
         <span class="index"><span class="sentence-no"></span></span>
+        <svg aria-hidden="true"><use href="#star"/></svg>
+      </button>
+      <button class="sentence-item" type="button">
         <span class="text-content">
           <span class="blind-wave" hidden><svg aria-hidden="true"><use href="#wave"/></svg></span>
           <span class="zh-text" lang="zh-CN" hidden></span>
-          <span class="py-text" lang="zh-Latn" hidden></span>
           <span class="th-text" lang="th"></span>
         </span>
-        <span class="heard" hidden aria-hidden="true">&#8288;&nbsp;✓</span>
       </button>
       <button type="button" class="line-switch">
         <span class="target-language" lang="zh-CN">中</span>
-        <span class="answer-action" hidden>
+        <span class="answer-action" lang="th" hidden>
           <svg aria-hidden="true"><use href="#eye"/></svg>
           <span class="answer-label"></span>
         </span>
       </button>
-      <button type="button" class="favorite" aria-pressed="false"><svg aria-hidden="true"><use href="#star"/></svg></button>
     </li>
   </template>
 
