@@ -1,55 +1,83 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Chinese for SDU</title>
-    <meta property="og:title" content="汉语会话301" />
-    <meta property="og:description" content="คลิกที่ประโยค เพื่อฟังและพูดตาม" />
-    <meta property="og:type" content="website" />
-    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f2e4">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="汉语会话301">
+  <meta property="og:description" content="แตะที่ประโยคเพื่อฟังและพูดตาม">
+  <meta property="og:type" content="website">
+  <title>Chinese for SDU</title>
+  <link rel="stylesheet" href="style.css?v=1.1">
+  <script src="script.js?v=1.1" defer></script>
 </head>
-<body id="mainBody">
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-2-6-3-10-2v15c4-1 8 0 10 2 2-2 6-3 10-2V4c-4-1-8 0-10 2v15M5 8l4 1m6 0 4-1"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  </svg>
 
-    <div class="phone-container">
-        <header>
-            <div class="top-bar">
-  <div class="lang-wrapper">
-
-    <span class="lang-text-left">ไทย</span>
-
-    <button class="lang-switch-btn" id="langBtn"></button>
-
-    <span class="lang-text-right">จีน</span>
-
-</div>
-                <div class="score-board" id="totalScore">0/100</div>
-            </div>
-            <div class="progress-container">
-                <div class="progress-bar" id="progressBar"></div>
-            </div>
-            <h1 id="lessonTitle">课文例句 1-100</h1>
-        </header>
-        
-        <ul class="sentence-list" id="list"></ul>
-        <div class="footer-deco">一一一 CHINESE FOR SDU 一一一</div>
-    </div>
-
-    <div id="congrats-overlay">
-        <div class="congrats-card">
-            <img id="userImg" class="user-avatar-big" src="" alt="avatar">
-            <div class="congrats-title">🎉 恭喜通关 🎉</div>
-            <div class="congrats-text">
-               <span id="userName" style="color:#2c3e50; font-weight:bold;">加载中...</span><br>
-               <span>很棒，继续努力哦</span>
-            </div>
-            <div id="displayTime" class="congrats-time"></div>
-            <button class="close-btn" onclick="handleUploadAndClose()">X</button>
+  <main class="phone-container">
+    <header id="lessonHeader">
+      <div class="top-bar">
+        <div class="brand" lang="zh-CN"><svg aria-hidden="true"><use href="#book"/></svg>汉语会话 301</div>
+        <div class="lang-wrapper" role="group" aria-label="ภาษา / 语言">
+          <button id="thBtn" lang="th" type="button" aria-pressed="true">ไทย</button>
+          <button id="zhBtn" lang="zh-CN" type="button" aria-pressed="false">中文</button>
         </div>
-    </div>
+      </div>
+      <div class="heading">
+        <h1 id="lessonTitle" data-text="title">ฟังแล้วพูดตาม</h1>
+        <div id="totalScore" class="score-board" aria-live="polite"><strong id="count">0</strong><span id="total">/100</span></div>
+      </div>
+      <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="meta">
+        <span id="localState" role="status"></span>
+        <button id="jump" type="button" hidden><span id="jumpText"></span><svg aria-hidden="true"><use href="#go"/></svg></button>
+      </div>
+      <div id="identityBar" hidden>
+        <button id="identityBtn" type="button"><span id="identityText"></span></button>
+      </div>
+      <button class="result-link" type="button" id="summary" hidden></button>
+    </header>
+    <p id="shareNote" data-text="shareNote" hidden></p>
+    <noscript>กรุณาเปิด JavaScript เพื่อฟังเสียง · 请启用 JavaScript 后点读。</noscript>
+    <ul class="sentence-list" id="list"></ul>
+    <footer>CHINESE FOR SDU</footer>
+  </main>
 
-    <script src="script.js"></script>
+  <template id="row">
+    <li>
+      <button class="sentence-item" type="button">
+        <span class="sentence-no"></span>
+        <span class="text-content"><span lang="th" class="th-text"></span><span lang="zh-CN" class="zh-text"></span></span>
+        <span class="sound" aria-hidden="true"><svg><use href="#tick"/></svg></span>
+      </button>
+    </li>
+  </template>
+
+  <div class="notice" id="notice" hidden>
+    <span id="noticeText" role="status" aria-live="polite"></span>
+    <button id="audioRetry" type="button" data-text="retry" hidden></button>
+    <button id="dismiss" class="icon-btn" type="button" aria-label="ปิด / 关闭"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+
+  <dialog id="congrats-overlay" aria-labelledby="winTitle">
+    <div class="congrats-card">
+      <img id="userImg" class="user-avatar-big" alt="" width="72" height="72" hidden>
+      <div class="medal" id="medal" aria-hidden="true"><svg><use href="#tick"/></svg></div>
+      <h2 id="winTitle" data-text="win"></h2>
+      <div id="userName"></div>
+      <p class="final-score" id="finalScore"></p>
+      <time id="displayTime"></time>
+      <div id="syncState" role="status" aria-live="polite"></div>
+      <button id="retryUpload" type="button" class="primary" data-text="retryUpload" hidden></button>
+      <button id="returnLine" type="button" class="primary" data-text="returnLine" hidden></button>
+      <button id="review" type="button" class="plain" data-text="review"></button>
+    </div>
+  </dialog>
 </body>
 </html>
