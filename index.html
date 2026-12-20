@@ -8,20 +8,20 @@
   <meta property="og:title" content="汉语会话301">
   <meta property="og:description" content="แตะเพื่อฟัง ฝึกพูดตาม และเก็บประโยคที่อยากทบทวน">
   <title>汉语会话 301 · Chinese for SDU</title>
-  <link rel="stylesheet" href="style.css?v=2.0">
-  <script defer src="script.js?v=2.0"></script>
+  <link rel="stylesheet" href="style.css?v=2.1">
+  <script defer src="script.js?v=2.1"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
     <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5.5 5.5L20 7"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
     <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
-    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
     <symbol id="headphones" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></symbol>
     <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5 15 9l7 .9-5.1 4.9 1.3 7L12 18.4l-6.2 3.4 1.3-7L2 9.9 9 9Z"/></symbol>
     <symbol id="all" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></symbol>
-    <symbol id="openCircle" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-9 9M4 8l.7-1.2M7.5 4.2l1.1-.5"/><path d="m10 8.8 5.2 3.3-5.2 3.1Z" fill="currentColor" stroke-width="1"/></symbol>
+    <symbol id="openCircle" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-9 9M4 8l.7-1.2M7.5 4.2l1.1-.5"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c6-10 14-10 20 0-6 10-14 10-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="eyeOff" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.7A10 10 0 0 1 12 5c4.6 0 8.1 4.3 10 7a20 20 0 0 1-3 3.7M6 7.3C4.3 8.6 3 10.3 2 12c4.5 7.4 10 8.5 14 6.1M10 10a3 3 0 0 0 4.1 4.1"/></symbol>
     <symbol id="wave" viewBox="0 0 90 26"><path d="M3 11v4m6-7v10m6-14v18m6-13v8m6-5v2m6-8v14m6-17v20m6-15v10m6-13v16m6-10v4m6-7v10m6-15v20m6-17v14m6-11v8m6-6v4" stroke-width="3"/></symbol>
   </svg>
   <main class="phone-container">
@@ -29,7 +29,7 @@
       <div class="top-bar">
         <div class="identity">
           <span class="seal" lang="zh-CN" aria-hidden="true">汉</span>
-          <div><h1 lang="zh-CN">汉语会话 301</h1><span id="lessonTitle" data-text="title">ฟังแล้วพูดตาม</span></div>
+          <div><h1 lang="zh-CN">汉语会话 301</h1><span id="lessonTitle" data-text="title">แตะเพื่อฟัง แตะซ้ำเพื่อหยุด</span></div>
         </div>
         <div class="score-board" id="totalScore" aria-live="polite" aria-atomic="true"><strong id="count">0</strong><span id="total">/100</span></div>
       </div>
@@ -40,7 +40,6 @@
         <button id="listenBtn" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#headphones"/></svg><span data-text="listen">ฝึกฟัง</span></button>
       </div>
       <div class="tools">
-        <button id="chaptersBtn" type="button" aria-haspopup="dialog" aria-controls="chapterDialog"><svg aria-hidden="true"><use href="#grid"/></svg><span data-text="choose"></span></button>
         <button id="pinyinBtn" type="button" role="switch" aria-checked="false"><span data-text="pinyin"></span><span class="switch" aria-hidden="true"></span></button>
         <button id="jump" type="button" hidden><span id="jumpText"></span><svg aria-hidden="true"><use href="#go"/></svg></button>
         <button id="summary" type="button" hidden></button>
@@ -62,7 +61,7 @@
     </section>
     <footer>CHINESE FOR SDU</footer>
   </main>
-  <nav class="filters" aria-label="รายการประโยค / 句子筛选">
+  <nav id="filterBar" class="filters" aria-label="รายการประโยค / 句子筛选">
     <button type="button" id="allBtn" aria-pressed="true"><svg aria-hidden="true"><use href="#all"/></svg><span data-text="all"></span></button>
     <button type="button" id="todoBtn" aria-pressed="false"><svg aria-hidden="true"><use href="#openCircle"/></svg><span data-text="todo"></span><span class="badge" id="todoCount"></span></button>
     <button type="button" id="starsBtn" aria-pressed="false"><svg aria-hidden="true"><use href="#star"/></svg><span data-text="stars"></span><span class="badge" id="starCount"></span></button>
@@ -71,16 +70,22 @@
   <template id="row">
     <li class="card">
       <button class="sentence-item" type="button">
-        <span class="index"><span class="sentence-no"></span><svg class="heard" aria-hidden="true"><use href="#tick"/></svg></span>
+        <span class="index"><span class="sentence-no"></span></span>
         <span class="text-content">
           <span class="blind-wave" hidden><svg aria-hidden="true"><use href="#wave"/></svg></span>
           <span class="zh-text" lang="zh-CN" hidden></span>
           <span class="py-text" lang="zh-Latn" hidden></span>
           <span class="th-text" lang="th"></span>
         </span>
-        <span class="sound" aria-hidden="true"></span>
+        <span class="heard" hidden aria-hidden="true">&#8288;&nbsp;✓</span>
       </button>
-      <button type="button" class="reveal" hidden aria-expanded="false"><svg aria-hidden="true"><use href="#eye"/></svg><span></span></button>
+      <button type="button" class="line-switch">
+        <span class="target-language" lang="zh-CN">中</span>
+        <span class="answer-action" hidden>
+          <svg aria-hidden="true"><use href="#eye"/></svg>
+          <span class="answer-label"></span>
+        </span>
+      </button>
       <button type="button" class="favorite" aria-pressed="false"><svg aria-hidden="true"><use href="#star"/></svg></button>
     </li>
   </template>
@@ -91,13 +96,6 @@
     <button id="dismiss" class="icon-btn" type="button" aria-label="ปิด / 关闭"><svg aria-hidden="true"><use href="#close"/></svg></button>
   </div>
 
-  <dialog id="chapterDialog" aria-labelledby="chapterTitle">
-    <div class="chapter-heading">
-      <h2 id="chapterTitle" data-text="choose"></h2>
-      <button type="button" id="closeChapters" class="icon-btn" aria-label="ปิด / 关闭"><svg aria-hidden="true"><use href="#close"/></svg></button>
-    </div>
-    <div id="chapterChoices"></div>
-  </dialog>
   <dialog id="congrats-overlay" aria-labelledby="winTitle" aria-describedby="winOther">
     <img id="userImg" class="user-avatar-big" alt="" width="70" height="70" hidden>
     <div class="medal" id="medal" aria-hidden="true"><svg><use href="#tick"/></svg></div>

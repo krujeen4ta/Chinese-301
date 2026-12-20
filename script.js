@@ -1,4 +1,4 @@
-/* 中文点读 V2.0 · 只需静态托管。页面内只使用原项目的公开 anon key。
+/* 中文点读 V2.1 · 只需静态托管。页面内只使用原项目的公开 anon key。
  * 作业编号必须与 Supabase 函数保持一致。重新布置同一套题时，两处一起换编号。
  */
 (() => {
@@ -234,17 +234,18 @@ const dialog = $('congrats-overlay');
 const copy = {
     listen: ['ฝึกฟัง', '盲听'],
     listenTip: ['ฟังก่อน แล้วแตะ “เฉลย” เพื่อดูคำตอบ', '先听，再点「答案」核对。'],
-    choose: ['เลือกชุด', '选关'],
     pinyin: ['พินอิน', '拼音'],
     all: ['ทั้งหมด', '全部'],
     todo: ['ยังไม่ฟัง', '未听'],
     stars: ['ทบทวน', '复习'],
     reveal: ['เฉลย', '答案'],
-    hide: ['ซ่อนคำตอบ', '收起答案'],
+    hide: ['ซ่อน', '隐藏'],
+    toChinese: ['แสดงข้อ {n} เป็นภาษาจีน', '第 {n} 句切换到中文'],
+    toThai: ['แสดงข้อ {n} เป็นภาษาไทย', '第 {n} 句切换到泰语'],
+    openLine: ['ดูเฉลยข้อ {n}', '显示第 {n} 句答案'],
+    closeLine: ['ซ่อนเฉลยข้อ {n}', '隐藏第 {n} 句答案'],
     addStar: ['เก็บข้อ {n} ไว้ทบทวน', '收藏第 {n} 句'],
     removeStar: ['นำข้อ {n} ออกจากรายการทบทวน', '取消收藏第 {n} 句'],
-    chapter: ['ชุด {n}', '第 {n} 关'],
-    cleared: ['ฟังครบชุดที่ {n} แล้ว เก่งมาก!', '第 {n} 关完成，10 句都听完了！'],
     blankStars: ['ยังไม่มีประโยคที่ติดดาว', '还没有收藏的句子'],
     blankHelp: ['แตะดาวข้างประโยคที่อยากฝึกซ้ำ แล้วกลับมาทบทวนที่นี่', '点句子右边的星号，就能在这里集中练习。'],
     allDone: ['ฟังครบทั้ง 100 ประโยคแล้ว', '100 句都听完了'],
@@ -254,8 +255,7 @@ const copy = {
     prefsError: ['เก็บดาวและการตั้งค่าได้เฉพาะหน้านี้', '收藏和拼音设置仅本页有效'],
     receipt: ['ดูผล', '通关记录'],
     resend: ['ดูการส่ง', '查看提交'],
-    lastHeard: ['เพิ่งฟัง', '刚听完'],
-    title: ['ฟังแล้วพูดตาม', '听一听，跟着读'],
+    title: ['แตะเพื่อฟัง แตะซ้ำเพื่อหยุด', '点句子播放，再点停止'],
     shareNote: ['เมื่อฟังครบ ระบบจะส่งชื่อ LINE และชื่อบทเรียนให้ครู', '听完全部句子后，系统会把你的 LINE 昵称和课程名提交给老师。'],
     initial: ['แตะประโยคเพื่อฟัง', '点句子听发音'],
     joining: ['กำลังเชื่อมต่อ LINE', '正在连接 LINE'],
@@ -305,89 +305,49 @@ let dialogOrigin;
 // 练习模式、筛选、收藏与听完进度相互独立。只有主录音 ended 可以改变分数。
 const view = {
     mode: 'th', filter: 'all', pinyin: false, stars: new Set(),
-    revealed: null, held: null, previousAll: null,
+    swapped: new Set(), revealed: null, held: null, previousAll: null,
     prefsChanged: false, pendingStars: new Set(), prefsError: false
 };
-const topics = [
-    ['ทักทาย', '问候'], ['แนะนำตัว', '自我介绍'],
-    ['นัดหมายและวันที่', '约见与日期'], ['ครอบครัวและเวลา', '家庭与时间'],
-    ['ชีวิตประจำวันและที่พัก', '日常与住处'], ['ถามทาง', '问路'],
-    ['ซื้อของ', '买东西'], ['ซื้อเสื้อผ้าและขึ้นรถ', '买衣服与乘车'],
-    ['เดินทางและแลกเงิน', '出行与换钱'], ['ไปรษณีย์และโทรศัพท์', '邮局与电话']
-];
-const chapters = topics.map((labels, i) => ({
-    number: i + 1, labels, ids: [...ids].slice(i * 10, i * 10 + 10)
-}));
-function chapterFor(id) { return chapters[Math.floor((id - 1) / 10)]; }
-function chapterCount(chapter) { return chapter.ids.filter(id => state.learned.has(id)).length; }
 function finished() { return ids.size > 0 && state.learned.size === ids.size; }
 function firstUnheard() { return [...ids].find(id => !state.learned.has(id)); }
-function node(tag, className, text) {
-    const elem = document.createElement(tag);
-    elem.className = className;
-    if (text !== undefined) elem.textContent = text;
-    return elem;
-}
 function renderList() {
     const fragment = document.createDocumentFragment();
-    const choices = document.createDocumentFragment();
-    const byId = new Map(sentences.map(s => [s.id, s]));
-    for (const group of chapters) {
-        const range = group.ids[0] + '–' + group.ids[group.ids.length - 1];
-        group.heading = node('li', 'section-head');
-        group.heading.id = 'group-' + group.number;
-        const title = node('span', 'section-title');
-        group.numberText = node('span', 'range');
-        group.topic = node('span', 'topic');
-        group.meter = node('span', 'meter');
-        title.appendChild(group.numberText);
-        title.appendChild(group.topic);
-        group.heading.appendChild(title);
-        group.heading.appendChild(group.meter);
-        fragment.appendChild(group.heading);
-        const option = node('button', 'chapter-option');
-        group.option = option;
-        option.id = 'choose-' + group.number;
-        option.type = 'button';
-        option.appendChild(node('span', 'range', range));
-        group.choiceTopic = node('span','topic');
-        group.choiceMeter = node('span','meter');
-        option.appendChild(group.choiceTopic);
-        option.appendChild(group.choiceMeter);
-        option.onclick = () => jumpToChapter(group);
-        choices.appendChild(option);
-        for (const id of group.ids) {
-            const s = byId.get(id);
-            const row = $('row').content.cloneNode(true);
-            const wrap = row.querySelector('.card');
-            const card = row.querySelector('.sentence-item');
-            const label = row.querySelector('.text-content');
-            const star = row.querySelector('.favorite');
-            const reveal = row.querySelector('.reveal');
-            const chinese = row.querySelector('.zh-text');
-            const thai = row.querySelector('.th-text');
-            const phonetic = row.querySelector('.py-text');
-            const wave = row.querySelector('.blind-wave');
-            const revealLabel = reveal.querySelector('span');
-            card.id = 'item-' + id;
-            wrap.id = 'row-' + id;
-            star.id = 'star-' + id;
-            reveal.id = 'answer-' + id;
-            label.id = 'content-' + id;
-            reveal.setAttribute('aria-controls', label.id);
-            row.querySelector('.sentence-no').textContent = String(id).padStart(2, '0');
-            chinese.textContent = s.zh;
-            thai.textContent = thDisplay[id] || s.th;
-            phonetic.textContent = pinyin[id];
-            card.addEventListener('click', () => togglePlay(id));
-            star.onclick = () => markStar(id);
-            reveal.onclick = () => toggleAnswer(id);
-            cards.set(id, { card, wrap, star, reveal, revealLabel, chinese, thai, phonetic, wave, s });
-            fragment.appendChild(row);
-        }
+    for (const s of sentences) {
+        const { id } = s;
+        if (isTitle(id)) continue;
+        const row = $('row').content.cloneNode(true);
+        const wrap = row.querySelector('.card');
+        const card = row.querySelector('.sentence-item');
+        const label = row.querySelector('.text-content');
+        const star = row.querySelector('.favorite');
+        const change = row.querySelector('.line-switch');
+        const target = row.querySelector('.target-language');
+        const eye = row.querySelector('.answer-action');
+        const eyeIcon = row.querySelector('.answer-action use');
+        const eyeLabel = row.querySelector('.answer-label');
+        const chinese = row.querySelector('.zh-text');
+        const thai = row.querySelector('.th-text');
+        const phonetic = row.querySelector('.py-text');
+        const wave = row.querySelector('.blind-wave');
+        const mark = row.querySelector('.heard');
+        card.id = 'item-' + id;
+        wrap.id = 'row-' + id;
+        star.id = 'star-' + id;
+        change.id = 'switch-' + id;
+        label.id = 'content-' + id;
+        change.setAttribute('aria-controls', label.id);
+        row.querySelector('.sentence-no').textContent = String(id).padStart(2, '0');
+        chinese.textContent = s.zh;
+        thai.textContent = thDisplay[id] || s.th;
+        phonetic.textContent = pinyin[id];
+        card.addEventListener('click', () => togglePlay(id));
+        star.onclick = () => markStar(id);
+        change.onclick = () => toggleLine(id);
+        cards.set(id, { card, wrap, star, change, target, eye, eyeIcon, eyeLabel,
+            chinese, thai, phonetic, wave, mark, s });
+        fragment.appendChild(row);
     }
     $('list').replaceChildren(fragment);
-    $('chapterChoices').replaceChildren(choices);
     $('total').textContent = '/' + ids.size;
 }
 
@@ -396,58 +356,59 @@ function allowed(id) {
     if (view.filter === 'todo') return !state.learned.has(id) || view.held === id;
     return true;
 }
+
 function paintCard(id) {
-    const { card, wrap, star, reveal, revealLabel, chinese, thai, phonetic, wave, s } = cards.get(id);
+    const { card, wrap, star, change, target, eye, eyeIcon, eyeLabel,
+        chinese, thai, phonetic, wave, mark, s } = cards.get(id);
     const blind = view.mode === 'listen';
     const open = blind && view.revealed === id;
     const concealed = blind && !open;
     const playing = active?.id === id;
     const heard = state.learned.has(id);
     const saved = view.stars.has(id);
+    const showChinese = !blind && ((view.mode === 'zh') !== view.swapped.has(id));
     wrap.hidden = !allowed(id);
     wrap.classList.toggle('is-open', open);
     wrap.classList.toggle('playing-now', playing);
     wrap.classList.toggle('has-learned', heard);
     card.classList.toggle('playing-now', playing);
     card.classList.toggle('has-learned', heard);
-    chinese.hidden = !(open || view.mode === 'zh');
-    thai.hidden = !(open || view.mode === 'th');
+    chinese.hidden = !(open || showChinese);
+    thai.hidden = !(open || (!blind && !showChinese));
     phonetic.hidden = !view.pinyin || concealed;
     wave.hidden = !concealed;
-    reveal.hidden = !blind;
-    revealLabel.textContent = t(open ? 'hide' : 'reveal');
-    reveal.setAttribute('aria-expanded', String(open));
-    reveal.setAttribute('aria-label', revealLabel.textContent + ' ' + id);
+
+    // 每句只有一个勾，放在当前正文或波形的末尾。拼音和泰语译文另起一行。
+    const line = concealed ? wave : (open || showChinese) ? chinese : thai;
+    if (mark.parentNode !== line) line.appendChild(mark);
+    mark.hidden = !heard;
+
+    target.hidden = blind;
+    eye.hidden = !blind;
+    if (blind) {
+        const action = t(open ? 'hide' : 'reveal');
+        eyeLabel.textContent = action;
+        eyeIcon.setAttribute('href', open ? '#eyeOff' : '#eye');
+        change.setAttribute('aria-expanded', String(open));
+        change.setAttribute('aria-label', t(open ? 'closeLine' : 'openLine', id));
+    } else {
+        // 按钮上写的是切换后的目标语言，不改变顶部模式或其他句子。
+        target.textContent = showChinese ? 'ไทย' : '中';
+        target.lang = showChinese ? 'th' : 'zh-CN';
+        change.removeAttribute('aria-expanded');
+        change.setAttribute('aria-label', t(showChinese ? 'toThai' : 'toChinese', id));
+    }
     star.setAttribute('aria-pressed', String(saved));
     star.setAttribute('aria-label', t(saved ? 'removeStar' : 'addStar', id));
-    // 盲听时读屏提示也不含原文或拼音。
     const spoken = [String(id), t(playing ? 'stop' : 'play')];
     if (!chinese.hidden) spoken.push(s.zh);
     if (!phonetic.hidden) spoken.push(pinyin[id]);
-    if (!thai.hidden) spoken.push(thai.textContent);
+    if (!thai.hidden) spoken.push(thDisplay[id] || s.th);
     if (heard) spoken.push(t('done'));
     card.setAttribute('aria-label', spoken.join(' · '));
 }
-function drawGroups() {
-    let any = false;
-    for (const g of chapters) {
-        const groupDone = chapterCount(g);
-        const full = groupDone === g.ids.length;
-        const shown = g.ids.filter(allowed);
-        g.heading.hidden = !shown.length;
-        any ||= !!shown.length;
-        g.numberText.textContent = t('chapter', g.number);
-        const label = g.labels[zh ? 1 : 0];
-        g.topic.textContent = label;
-        g.choiceTopic.textContent = label;
-        g.option.setAttribute('aria-label', [g.numberText.textContent, label, groupDone + '/' + g.ids.length].join(' '));
-        g.heading.classList.toggle('cleared', full);
-        g.option.classList.toggle('cleared', full);
-        const text = (full ? '✓ ' : '') + groupDone + '/' + g.ids.length;
-        g.choiceMeter.textContent = text;
-        g.meter.textContent = view.filter === 'all' ? text :
-            (shown.length === 1 && shown[0] === view.held ? t('lastHeard') : '');
-    }
+function drawFilters() {
+    const any = [...ids].some(allowed);
     $('empty').hidden = any;
     if (!any) {
         const review = view.filter === 'stars';
@@ -477,7 +438,7 @@ function drawProgress() {
     $('identityText').textContent = t(state.who === 'guest' ? 'guest' : 'scope');
     $('blindHint').hidden = view.mode !== 'listen';
     $('pinyinBtn').setAttribute('aria-checked', String(view.pinyin));
-    drawGroups();
+    drawFilters();
     drawResult();
 }
 function redraw() {
@@ -505,13 +466,16 @@ function keepPosition(change, anchor) {
     }
 }
 function clearAnswer() {
+    clearTimeout(doneTimer);
     view.held = null;
     view.revealed = null;
 }
 function changeMode(mode) {
     keepPosition(() => {
+        // 点顶部语言时统一所有行，包含再次点当前模式的情况。
+        view.swapped.clear();
+        view.revealed = null;
         if (view.mode !== mode) {
-            view.revealed = null;
             if (active?.id !== view.held) view.held = null;
         }
         view.mode = mode;
@@ -538,24 +502,47 @@ function selectFilter(next, goTop = true) {
         view.previousAll = null;
     } else window.scrollTo(0, 0);
 }
-function jumpToChapter(group) {
-    closePanel($('chapterDialog'));
-    selectFilter('all', false);
-    view.previousAll = null;
-    group.heading.scrollIntoView({block:'start'});
-    cards.get(group.ids[0]).card.focus({preventScroll:true});
-}
-function toggleAnswer(id) {
-    if (view.mode !== 'listen' || !allowed(id)) return;
+function toggleLine(id) {
+    if (!allowed(id)) return;
     keepPosition(() => {
-        const previous = view.revealed;
-        view.revealed = previous === id ? null : id;
-        if (previous && previous !== id) paintCard(previous);
+        if (view.mode === 'listen') {
+            const previous = view.revealed;
+            view.revealed = previous === id ? null : id;
+            if (previous && previous !== id) paintCard(previous);
+        } else {
+            if (view.swapped.has(id)) view.swapped.delete(id);
+            else view.swapped.add(id);
+        }
         paintCard(id);
     }, id);
+    // 靠近屏幕底部时，只滚动被底栏遮住的部分，保留长句的开头。
+    const rect = cards.get(id).wrap.getBoundingClientRect();
+    const bottom = $('filterBar').getBoundingClientRect().top - 8;
+    const top = Math.max(0, $('lessonHeader').getBoundingClientRect().bottom) + 8;
+    const delta = Math.min(rect.bottom - bottom, rect.top - top);
+    if (delta > 0) window.scrollBy(0, delta);
+}
+
+// 在“未听”列表短暂保留刚完成的一行，让学生看到勾和绿色；盲听留到下一题以便核对。
+let doneTimer;
+function releaseHeardSoon(id) {
+    if (view.held !== id || view.mode === 'listen' || view.filter !== 'todo') return;
+    clearTimeout(doneTimer);
+    doneTimer = setTimeout(() => {
+        if (view.held !== id || view.mode === 'listen' || active?.id === id) return;
+        view.held = null;
+        const {card, star, change} = cards.get(id);
+        const hadFocus = [card, star, change].includes(document.activeElement);
+        paintCard(id);
+        drawFilters();
+        if (hadFocus && !dialog.open) {
+            const next = [...ids].find(i => i > id && allowed(i)) ?? firstUnheard();
+            (next ? cards.get(next).card : $('showAll')).focus({preventScroll:true});
+        }
+    }, 1200);
 }
 function prepareCardPlay(id) {
-    // “未听”中暂留刚听完的盲听题，便于核对答案。开始下一题时移走上一题。
+    // 新句开始时收起旧答案，移走未听列表中的上一句。
     if (view.mode !== 'listen' && !view.held) return;
     const old = [view.held, view.revealed].filter(n => n && n !== id);
     if (!old.length) return;
@@ -563,7 +550,7 @@ function prepareCardPlay(id) {
         if (view.held !== id) view.held = null;
         if (view.revealed !== id) view.revealed = null;
         for (const previous of old) paintCard(previous);
-        drawGroups();
+        drawFilters();
     }, id);
 }
 
@@ -619,27 +606,6 @@ function togglePinyin() {
     });
 }
 
-function openChapterDialog() {
-    const picker = $('chapterDialog');
-    if (picker.open) return;
-    suspend();
-    hideNotice();
-    if (typeof picker.showModal === 'function') picker.showModal();
-    else {
-        picker.setAttribute('open', '');
-        picker.dataset.fallback = 'true';
-        $('closeChapters').focus();
-    }
-}
-function closePanel(panel) {
-    if (typeof panel.close === 'function') panel.close();
-    else {
-        panel.removeAttribute('open');
-        delete panel.dataset.fallback;
-        $('chaptersBtn').focus();
-    }
-}
-
 function hideNotice() {
     clearTimeout(noticeTimer);
     $('notice').hidden = true;
@@ -650,7 +616,6 @@ function notify(key, id, canRetry = true) {
     notice = { key, id };
     $('noticeText').textContent = t(key, id);
     $('audioRetry').hidden = !canRetry;
-    $('notice').classList.toggle('reward', key === 'cleared');
     $('notice').hidden = false;
     if (!canRetry) noticeTimer = setTimeout(hideNotice, 3400);
 }
@@ -688,6 +653,7 @@ function cancelAudio() {
         audio.load();
     } catch { /* 已清理事件和定时器 */ }
     paintCard(id);
+    releaseHeardSoon(id);
 }
 
 function togglePlay(id) {
@@ -800,9 +766,7 @@ function saveProgress() {
 function completeSentence(id) {
     const first = !state.learned.has(id);
     if (!first) { playEffect('bubble'); return; }
-    const group = chapterFor(id);
-    if (view.filter === 'todo' && view.mode === 'listen') view.held = id;
-    const hadFocus = document.activeElement === cards.get(id).card;
+    if (view.filter === 'todo') view.held = id;
     state.learned.add(id);
     paintCard(id);
     saveProgress();
@@ -815,11 +779,7 @@ function completeSentence(id) {
         playEffect('win');
     } else {
         playEffect('ding');
-        if (chapterCount(group) === group.ids.length) notify('cleared', group.number, false);
-        if (hadFocus && !allowed(id)) {
-            const next = [...ids].find(i => i > id && allowed(i)) ?? firstUnheard();
-            if (next) cards.get(next).card.focus({preventScroll:true});
-        }
+        releaseHeardSoon(id);
     }
 }
 
@@ -1032,8 +992,6 @@ for (const mode of ['th','zh','listen']) $(mode + 'Btn').onclick = () => changeM
 for (const filter of ['all','todo','stars']) $(filter + 'Btn').onclick = () => selectFilter(filter);
 $('showAll').onclick = () => selectFilter('all');
 $('pinyinBtn').onclick = togglePinyin;
-$('chaptersBtn').onclick = openChapterDialog;
-$('closeChapters').onclick = () => closePanel($('chapterDialog'));
 $('reviewStars').onclick = () => { closeResult(); selectFilter('stars'); };
 $('jump').onclick = () => {
     const id = firstUnheard();
