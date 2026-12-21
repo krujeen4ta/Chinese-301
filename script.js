@@ -1,8 +1,8 @@
-/* 中文点读 V3.1 轻量教学版 · 教材和作业在 catalog.json 与 books/ 中配置。 */
+/* 中文点读 V3.1.1 轻量教学版 · 教材和作业在 catalog.json 与 books/ 中配置。 */
 (() => {
 'use strict';
 const CONFIG = Object.freeze({
-    liffId: '2009077149-jVSq4jaZ',
+    liffId: '2013183041-YaWWzaSy',
     audioTimeout: 12000   // 12 秒没有播放进展，允许学生重试
 });
 
