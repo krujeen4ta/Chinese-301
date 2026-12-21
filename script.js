@@ -1,129 +1,13 @@
-/* 中文点读 V2.3 · 只需静态托管。页面内只使用原项目的公开 anon key。
- * 作业编号必须与 Supabase 函数保持一致。重新布置同一套题时，两处一起换编号。
- */
+/* 中文点读 V3.1 轻量教学版 · 教材和作业在 catalog.json 与 books/ 中配置。 */
 (() => {
 'use strict';
 const CONFIG = Object.freeze({
     liffId: '2009077149-jVSq4jaZ',
-    assignment: 'sdu301-001-100-v1',
-    supabaseUrl: 'https://tpxvlpkyxzuqcnhkuaos.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRweHZscGt5eHp1cWNuaGt1YW9zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIwMzI4NjcsImV4cCI6MjA4NzYwODg2N30.ZKZuZ1tazEVInlmU3IBQ_1DuRCvUedqpyqSRlbOw3Bk',
-    audioTimeout: 12000,   // 12 秒没有播放进展，允许学生重试
-    uploadTimeout: 20000
+    audioTimeout: 12000   // 12 秒没有播放进展，允许学生重试
 });
 
-// 沿用原教材和文件编号。包含“标题”的字符串 id 不计分。
-const sentences = [
-    { id: 1, th: "สวัสดี", zh: "你好，" },
-    { id: 2, th: "สบายดีไหม", zh: "你好吗？" },
-    { id: 3, th: "สบายดี", zh: "我很好，" },
-    { id: 4, th: "ฉันก็สบายดี", zh: "我也很好，" },
-    { id: 5, th: "อรุณสวัสดิ์", zh: "你早，" },
-    { id: 6, th: "คุณสุขภาพดีไหม", zh: "你身体好吗？" },
-    { id: 7, th: "ขอบคุณ", zh: "谢谢，" },
-    { id: 8, th: "ไปก่อนนะแล้วพบกันใหม่", zh: "再见，" },
-    { id: 9, th: "คุณงานยุ่งไหม", zh: "你工作忙吗？" },
-    { id: 10, th: "ยุ่งมาก แล้วคุณล่ะ", zh: "很忙，你呢？" },
-    { id: 11, th: "ฉันไม่ค่อยยุ่ง", zh: "我不太忙，" },
-    { id: 12, th: "พ่อแม่คุณสุขภาพดีไหม", zh: "你爸爸妈妈身体好吗？" },
-    { id: 13, th: "ฉันชื่อหม่าลี่ค่ะ", zh: "我叫玛丽，" },
-    { id: 14, th: "ยินดีที่ได้รู้จัก", zh: "认识你我很高兴，" },
-    { id: 15, th: "คุณแซ่อะไร", zh: "您贵姓？" },
-    { id: 16, th: "คุณชื่ออะไร", zh: "你叫什么名字？" },
-    { id: 17, th: "เขาแซ่อะไร", zh: "他姓什么？" },
-    { id: 18, th: "เขาไม่ใช่อาจารย์ เขาเป็นนักเรียน", zh: "他不是老师，他是学生" },
-    { id: 19, th: "เขาเป็นใคร", zh: "他是谁？" },
-    { id: 20, th: "ผมขอแนะนำหน่อย", zh: "我介绍一下，" },
-    { id: 21, th: "คุณจะไปไหน", zh: "你去哪？" },
-    { id: 22, th: "อาจารย์จางอยู่บ้านไหม", zh: "张老师在家吗？" },
-    { id: 23, th: "ฉันเป็นลูกศิษย์ของอาจารย์จาง", zh: "我是张老师的学生，" },
-    { id: 24, th: "เชิญเข้ามา", zh: "请进，" },
-    { id: 25, th: "วันนี้วันที่เท่าไร", zh: "今天几号？" },
-    { id: 26, th: "วันนี้วันที่ 8", zh: "今天8号，" },
-    { id: 27, th: "วันนี้ไม่ใช่วันพฤหัส เมื่อวานวันพฤหัส", zh: "今天不是星期四，昨天星期四，" },
-    { id: 28, th: "ตอนเย็นคุณจะทำอะไร", zh: "晚上你做什么？" },
-    { id: 29, th: "วันเกิดคุณ วันที่เท่าไรเดือนอะไร", zh: "你的生日是几月几号？" },
-    { id: 30, th: "พวกเราไปบ้านเขาตอนเช้า ดีไหม", zh: "我们上午去他家好吗？" },
-    { id: 31, th: "ครอบครัวคุณมีกี่คน", zh: "你家有几口人？" },
-    { id: 32, th: "แม่คุณทำงานอะไร", zh: "你妈妈做什么工作？" },
-    { id: 33, th: "เขาทำงานที่มหาวิทยาลัย", zh: "她在大学工作，" },
-    { id: 34, th: "ครอบครัวฉันมีพ่อแม่ และน้องชายอีก 1 คน", zh: "我家有爸爸、妈妈和一个弟弟，" },
-    { id: 35, th: "พี่ชายแต่งงานแล้ว", zh: "哥哥结婚了，" },
-    { id: 36, th: "พวกเขายังไม่มีลูก", zh: "他们没有孩子，" },
-    { id: 37, th: "ตอนนี้กี่โมง", zh: "现在几点？" },
-    { id: 38, th: "ตอนนี้ 7 โมง 25 นาที", zh: "现在七点二十五分，" },
-    { id: 39, th: "คุณไปเรียนกี่โมง", zh: "你几点上课？" },
-    { id: 40, th: "ไปตอน 7 โมง 45", zh: "差一刻八点去，" },
-    { id: 41, th: "ฉันจะไปทานข้าว", zh: "我去吃饭，" },
-    { id: 42, th: "พวกเราจะไปกันเมื่อไร", zh: "我们什么时候去？" },
-    { id: 43, th: "เช้าเกินไป", zh: "太早了，" },
-    { id: 44, th: "ฉันก็ตื่น6โมงครึ่งเช่นกัน", zh: "我也六点半起床，" },
-    { id: 45, th: "คุณพักอยู่ที่ไหน", zh: "你住在哪儿？" },
-    { id: 46, th: "ฉันพักอยู่ที่หอพักนักศึกษาต่างชาติ", zh: "我住在留学生宿舍，" },
-    { id: 47, th: "ห้องพักหมายเลขอะไร", zh: "多少号房间？" },
-    { id: 48, th: "บ้านคุณอยู่ที่ไหน", zh: "你家在哪儿？" },
-    { id: 49, th: "ยินดีคุณไปเที่ยวนะ", zh: "欢迎你去玩，" },
-    { id: 50, th: "เขาไปบ่อย", zh: "她常去，" },
-    { id: 51, th: "พวกเราไปด้วยกันเถอะ", zh: "我们一起去吧，" },
-    { id: 52, th: "ถ้าอย่างนั้นดีมากๆเลย", zh: "那太好了，" },
-    { id: 53, th: "ตึก 8 อยู่ข้างที่ทำการไปรษณีย์", zh: "八号楼在邮局旁边，" },
-    { id: 54, th: "ไปตึก 8 ไปอย่างไร", zh: "去八号楼怎么走？" },
-    { id: 55, th: "ตึกนั้นก็คือตึก 8", zh: "那个楼就是八号楼，" },
-    { id: 56, th: "ขอถามหน่อย ที่ทำการไปรษณีย์อยู่ที่ไหนครับ", zh: "请问，邮局在哪儿？" },
-    { id: 57, th: "เดินตรงไป ข้างหน้าก็จะเป็นที่ทำการไปรษณีย์แล้ว", zh: "往前走就是邮局，" },
-    { id: 58, th: "ที่ทำการไปรษณีย์ ห่างไกลจากที่นี่ไหม", zh: "邮局离这远不远？" },
-    { id: 59, th: "ห้างสรรพสินค้าอยู่ที่ไหน", zh: "百货大楼在什么地方？" },
-    { id: 60, th: "ขึ้นรถที่ไหน", zh: "在哪儿坐车？" },
-    { id: 61, th: "คุณต้องการอะไร", zh: "您要什么？" },
-    { id: 62, th: "แอปเปิ้ลโลละเท่าไร", zh: "苹果多少钱一斤？" },
-    { id: 63, th: "โลละ 7 หยวน 5 เหมา", zh: "七块五一斤，" },
-    { id: 64, th: "คุณต้องการเท่าไร", zh: "您要多少？" },
-    { id: 65, th: "คุณต้องการอย่างอื่นอีกไหม", zh: "您还要别的吗？" },
-    { id: 66, th: "ไม่เอาแล้ว", zh: "不要了，" },
-    { id: 67, th: "ฉันจะซื้อส้ม", zh: "我要买橘子，" },
-    { id: 68, th: "คุณลองชิมก่อนสิ", zh: "您尝尝，" },
-    { id: 69, th: "อากาศหนาวแล้ว", zh: "天冷了，" },
-    { id: 70, th: "ฉันอยากจะซื้อเสื้อไหมพรมสักตัวหนึ่ง", zh: "我想买件毛衣，" },
-    { id: 71, th: "ไปวันอาทิตย์ ดีไหม", zh: "星期天去，怎么样？" },
-    { id: 72, th: "วันอาทิตย์คนเยอะ", zh: "星期天人多，" },
-    { id: 73, th: "ฉันขอดูเสื้อไหมพรมตัวนั้นหน่อย", zh: "我看看那件毛衣，" },
-    { id: 74, th: "เสื้อไหมพรมตัวนี้ ฉันขอลองหน่อยได้ไหม", zh: "这件毛衣我可以试试吗？" },
-    { id: 75, th: "เสื้อไหมพรมตัวนี้ ไม่เล็กไปแล้วก็ไม่ใหญ่ไป", zh: "这件毛衣不大也不小，" },
-    { id: 76, th: "เยี่ยมมากเลย", zh: "好极了，" },
-    { id: 77, th: "รถสายนี้ ไปจตุรัสเทียนอันเหมินไหม", zh: "这路车到天安门吗？" },
-    { id: 78, th: "ฉันซื้อตั๋ว 2 ใบ", zh: "我买两张票，" },
-    { id: 79, th: "จ่ายให้คุณ 5 หยวน", zh: "给你五块钱，" },
-    { id: 80, th: "ยังมีอีกกี่ป้ายถึงจตุรัสเทียนอันเหมิน", zh: "到天安门还有几站？" },
-    { id: 81, th: "ฉันพูดภาษาจีนได้นิดหน่อย", zh: "我会说一点汉语，" },
-    { id: 82, th: "ถึงจตุรัสเทียนอันเหมินแล้ว", zh: "天安门到了，" },
-    { id: 83, th: "ไปมหาวิทยาลัยภาษาต้องเปลี่ยนรถไหม", zh: "去语言大学要换车吗？" },
-    { id: 84, th: "เปลี่ยนรถสายไหน", zh: "换几路车？" },
-    { id: 85, th: "เงินใช้หมดแล้ว", zh: "钱都花了，" },
-    { id: 86, th: "ได้ยินมาว่า ในโรงแรมสามารถแลกเงินได้", zh: "听说饭店里可以换钱，" },
-    { id: 87, th: "ที่นี่แลกเงินได้ไหม", zh: "这能不能换钱？" },
-    { id: 88, th: "คุณนำเงินอะไรมาแลก", zh: "您带的什么钱？" },
-    { id: 89, th: "กรุณาเขียนจำนวนเงินตรงนี้ให้หน่อย", zh: "请您在这写一下钱数，" },
-    { id: 90, th: "กรุณานับหน่อยด้วย", zh: "请数一数，" },
-    { id: 91, th: "จะสายแล้วนะ", zh: "时间不早了，" },
-    { id: 92, th: "พวกเรารีบไปกันเถอะ", zh: "我们快走吧，" },
-    { id: 93, th: "นี่เป็นโปสการ์ดออกใหม่", zh: "这是新出的明信片，" },
-    { id: 94, th: "ยังมีที่สวยๆอีกไหม", zh: "还有好看的吗，" },
-    { id: 95, th: "แบบนี้เป็นอย่างไรบ้าง", zh: "这几种怎么样？" },
-    { id: 96, th: "กรุณาช่วยเลือกซัก2-3แบบ", zh: "请你帮我挑几种，" },
-    { id: 97, th: "เอาแบบละ 1 ชุด", zh: "一种买一套吧，" },
-    { id: 98, th: "โทรศัพท์แบตหมดแล้ว", zh: "手机没电了，" },
-    { id: 99, th: "คุณโทรติดหรือยัง", zh: "你打通电话了吗？" },
-    { id: 100, th: "เขาปิดเครื่องแล้ว", zh: "她关机了，" }
-];
-
-// 原始教材不变。泰文展示时明确“斤”对应半公斤，避免把价格误读成每公斤。
-const thDisplay = {
-    62: 'แอปเปิลครึ่งกิโลราคาเท่าไร',
-    63: 'ครึ่งกิโลราคา 7 หยวน 5 เหมา'
-};
-
-const isTitle = id => typeof id === 'string' && id.includes('标题');
-const ids = new Set(sentences.filter(s => !isTitle(s.id)).map(s => s.id));
+let lesson, assignment, resultTitle, sentences;
+let ids = new Set();
 const cards = new Map();
 const $ = id => document.getElementById(id);
 const dialog = $('congrats-overlay');
@@ -143,15 +27,14 @@ const copy = {
     removeStar: ['นำข้อ {n} ออกจากรายการทบทวน', '取消收藏第 {n} 句'],
     blankStars: ['ยังไม่มีประโยคที่ติดดาว', '还没有收藏的句子'],
     blankHelp: ['แตะดาวข้างประโยคที่อยากฝึกซ้ำ แล้วกลับมาทบทวนที่นี่', '点句子右边的星号，就能在这里集中练习。'],
-    allDone: ['ฟังครบทั้ง 100 ประโยคแล้ว', '100 句都听完了'],
+    allDone: ['ฟังครบทั้ง {n} ประโยคแล้ว', '{n} 句都听完了'],
     allDoneHelp: ['กลับไปฟังซ้ำ หรือทบทวนประโยคที่ติดดาวไว้', '可回到全部句子重听，或复习已收藏的难句。'],
     backAll: ['ดูทุกประโยค', '查看全部句子'],
     reviewCount: ['ทบทวน {n} ประโยคที่ติดดาว', '复习收藏的 {n} 句'],
     prefsError: ['เก็บดาวได้เฉพาะหน้านี้', '收藏仅本页有效'],
     receipt: ['ดูผล', '通关记录'],
-    resend: ['ดูการส่ง', '查看提交'],
     title: ['แตะเพื่อฟัง แตะซ้ำเพื่อหยุด', '点句子播放，再点停止'],
-    shareNote: ['เมื่อฟังครบ ระบบจะส่งชื่อ LINE และชื่อบทเรียนให้ครู', '听完全部句子后，系统会把你的 LINE 昵称和课程名提交给老师。'],
+    shareNote: ['ฟังครบแล้ว แคปหน้าจอผลการฝึกส่งให้ครู', '听完后，请将通关页面截图发给老师。'],
     initial: ['แตะประโยคเพื่อฟัง', '点句子听发音'],
     joining: ['กำลังเชื่อมต่อ LINE', '正在连接 LINE'],
     local: ['บันทึกในเครื่องแล้ว', '已保存到本机'],
@@ -170,29 +53,20 @@ const copy = {
     retry: ['ลองอีกครั้ง', '重试'],
     win: ['ฟังครบทุกประโยคแล้ว!', '恭喜通关！'],
     review: ['ทบทวนบทเรียน', '返回复习'],
-    retryUpload: ['ส่งอีกครั้ง', '重新提交'],
     returnLine: ['กลับไปที่ LINE', '返回 LINE'],
-    waiting: ['รอส่งผลการเรียน', '通关记录待提交'],
-    sending: ['กำลังส่งผลการเรียน…', '正在提交通关记录…'],
-    sent: ['ส่งผลการเรียนแล้ว', '通关记录已提交'],
-    offline: ['ยังไม่ได้ส่ง เมื่อออนไลน์จะลองอีกครั้ง', '网络已断开，联网后自动重试'],
-    uncertain: ['ยังไม่ได้รับการยืนยัน ส่งซ้ำได้โดยไม่บันทึกซ้ำ', '还没有收到确认，可以安全重试'],
-    failed: ['ยังส่งไม่ได้ ลองอีกครั้งหรือติดต่อครู', '提交未成功，请重试或联系老师检查服务端'],
-    login: ['กรุณาเปิดบทเรียนใน LINE และอนุญาตข้อมูลก่อนส่ง', '无法提交，请从 LINE 打开并允许读取资料'],
-    guestResult: ['ฝึกในโหมดผู้เยี่ยมชม ไม่มีการส่งผล', '访客练习，未提交到老师端'],
-    savedHint: ['เก็บความคืบหน้าในเครื่องแล้ว', '已保留本机进度'],
-    noStorage: ['ห้ามปิดหน้านี้ก่อนส่งสำเร็จ', '本机无法保存，提交前请勿关闭'],
+    screenshot: ['แคปหน้าจอนี้แล้วส่งให้ครู', '请将本页截图发给老师打卡。'],
+    noName: ['ไม่พบชื่อ LINE', '未获取 LINE 昵称'],
+    addName: ['แคปหน้าจอนี้แล้วส่งให้ครู พร้อมแจ้งชื่อของคุณ', '请将本页截图发给老师，并附上姓名。'],
+    screenshotNow: ['บันทึกได้เฉพาะหน้านี้ โปรดแคปหน้าจอก่อนปิด', '进度仅本页有效，请在关闭前截图。']
 };
 let zh = false;
 function t(key, n) { return copy[key][zh ? 1 : 0].replace('{n}', String(n)); }
 
 const state = {
-    learned: new Set(), finishedAt: 0, sent: false,
-    key: '', canSave: true, who: 'joining',
-    sub: '', name: '', avatar: '', inClient: false, canSend: false
+    learned: new Set(), finishedAt: 0,
+    key: '', starsKey: '', canSave: true, who: 'joining',
+    name: '', avatar: '', inClient: false
 };
-let sync = 'waiting';
-let sending = false;
 let active = null;
 let notice = null;
 let noticeTimer;
@@ -210,7 +84,6 @@ function renderList() {
     const fragment = document.createDocumentFragment();
     for (const s of sentences) {
         const { id } = s;
-        if (isTitle(id)) continue;
         const row = $('row').content.cloneNode(true);
         const wrap = row.querySelector('.card');
         const card = row.querySelector('.sentence-item');
@@ -232,7 +105,7 @@ function renderList() {
         change.setAttribute('aria-controls', label.id);
         row.querySelector('.sentence-no').textContent = String(id).padStart(2, '0');
         chinese.textContent = s.zh;
-        thai.textContent = thDisplay[id] || s.th;
+        thai.textContent = s.th;
         card.addEventListener('click', () => togglePlay(id));
         star.onclick = () => markStar(id);
         change.onclick = () => toggleLine(id);
@@ -289,7 +162,7 @@ function paintCard(id) {
     star.setAttribute('aria-label', t(saved ? 'removeStar' : 'addStar', id));
     const spoken = [String(id), t(playing ? 'stop' : 'play')];
     if (!chinese.hidden) spoken.push(s.zh);
-    if (!thai.hidden) spoken.push(thDisplay[id] || s.th);
+    if (!thai.hidden) spoken.push(s.th);
     if (heard) spoken.push(t('done'));
     card.setAttribute('aria-label', spoken.join(' · '));
 }
@@ -298,7 +171,7 @@ function drawFilters() {
     $('empty').hidden = any;
     if (!any) {
         const review = view.filter === 'stars';
-        $('emptyTitle').textContent = t(review ? 'blankStars' : 'allDone');
+        $('emptyTitle').textContent = t(review ? 'blankStars' : 'allDone', ids.size);
         $('emptyHelp').textContent = t(review ? 'blankHelp' : 'allDoneHelp');
         $('emptyIcon').setAttribute('href', review ? '#star' : '#tick');
     }
@@ -324,15 +197,15 @@ function drawProgress() {
         $('jumpNo').textContent = String(next);
         $('jump').setAttribute('aria-label', t('jumpLabel', next));
     }
-    $('shareNote').hidden = !state.canSend || finished();
-    $('identityBar').hidden = state.who === 'joining' || state.canSend;
+    $('shareNote').hidden = !state.name || finished();
+    $('identityBar').hidden = state.who === 'joining' || !!state.name;
     $('identityText').textContent = t(state.who === 'guest' ? 'guest' : 'scope');
     $('blindHint').hidden = view.mode !== 'listen';
     drawFilters();
     drawResult();
 }
 // 按浏览器实际排出的行数选字号，保留原来的行高比例和中泰文断行规则。
-// 每轮先读完所有尺寸，再一起写字号，避免在 100 张卡片之间反复触发布局。
+// 每轮先读完所有尺寸，再一起写字号，避免在多张卡片之间反复触发布局。
 function fitSentences(rows = cards.values(), force = false) {
     if (typeof window.getComputedStyle !== 'function') return;
     let pending = [];
@@ -532,7 +405,8 @@ function prepareCardPlay(id) {
 }
 
 // 与 V1.1 的进度分开存储，只读取收藏的编号，沿用旧版存档，忽略其余字段。
-function prefsKey() { return state.key + ':study:2'; }
+// 同一单元的多次作业共享收藏。旧单元的 starsKey 保持已有的存储键。
+function prefsKey() { return state.starsKey; }
 function syncPrefs() {
     if (!state.key) return;
     try {
@@ -596,7 +470,7 @@ function stopEffect() {
     if (previous) previous.pause();
 }
 function playEffect(sound) {
-    // 反馈音效可被浏览器拒绝，绝不参与计分、解锁或通关提交。
+    // 反馈音效可被浏览器拒绝，不参与计分或通关判断。
     try {
         stopEffect();
         const fx = new Audio('audio/yinxiao-' + sound + '.mp3');
@@ -633,7 +507,7 @@ function togglePlay(id) {
     cancelAudio();
     prepareCardPlay(id);
     if (last?.id !== id) last = null;
-    const useB = last?.track === 'A' && (unavailableB.get(id) || 0) <= Date.now();
+    const useB = cards.get(id).s.b && last?.track === 'A' && (unavailableB.get(id) || 0) <= Date.now();
     startAudio(id, useB ? 'B' : 'A');
 }
 
@@ -681,12 +555,12 @@ function startAudio(id, track) {
     };
     watchdog();
     try {
-        audio.src = 'audio/' + id + (track === 'B' ? '-b' : '') + '.mp3';
+        audio.src = LessonData.audio(lesson, cards.get(id).s, track);
         Promise.resolve(audio.play()).catch(rejected);
     } catch (error) { rejected(error); }
 }
 
-// 本地只保留句子编号、完成时间和服务器确认状态。按 LIFF、作业和账号分开保存。
+// 本地只保存已听编号与首次完成时间。按 LIFF、作业和账号分开保存。
 function readSaved() {
     if (!state.key) return null;
     try {
@@ -699,8 +573,7 @@ function readSaved() {
         return {
             ids: valid,
             finishedAt: all && Number.isSafeInteger(record.finishedAt) && record.finishedAt > 0 &&
-                record.finishedAt <= Date.now() ? record.finishedAt : 0,
-            sent: all && record.sent === true && state.who === 'line'
+                record.finishedAt <= Date.now() ? record.finishedAt : 0
         };
     } catch { return null; }
 }
@@ -714,19 +587,21 @@ function mergeSaved(record) {
     if (record.finishedAt && (!state.finishedAt || record.finishedAt < state.finishedAt)) {
         state.finishedAt = record.finishedAt;
     }
-    if (record.sent) state.sent = true;
 }
 function saveProgress() {
-    if (!state.key) return;
-    mergeSaved(readSaved());
+    const previous = readSaved();
+    mergeSaved(previous);
     if (finished() && !state.finishedAt) state.finishedAt = Date.now();
+    if (!state.key) return;
+    // 已完整保存的通关记录直接沿用，重开和补截图都不更新时间。
+    if (previous?.finishedAt && previous.finishedAt === state.finishedAt) return;
     try {
         localStorage.setItem(state.key, JSON.stringify({
-            v: 1, ids: [...state.learned], finishedAt: state.finishedAt, sent: state.sent
+            v: 1, ids: [...state.learned], finishedAt: state.finishedAt
         }));
         state.canSave = true;
     } catch {
-        state.canSave = false; // 隐私模式、空间不足等情况仍可点读及提交
+        state.canSave = false; // 无法持久保存时仍可在当前页面练习和截图
     }
 }
 function completeSentence(id) {
@@ -739,8 +614,6 @@ function completeSentence(id) {
     drawProgress();
     if (finished()) {
         hideNotice();
-        // 先落盘，自动提交。关闭弹窗、复习和反馈音效都不触发写库。
-        requestUpload();
         showResult();
         playEffect('win');
     } else {
@@ -752,18 +625,15 @@ function completeSentence(id) {
 function drawResult() {
     $('summary').hidden = !finished();
     if (!finished()) return;
-    const result = state.sent ? 'sent' : state.who === 'guest' ? 'guestResult' :
-        state.who === 'joining' ? 'joining' : !state.canSend ? 'login' : sync;
-    const warn = !['sent', 'sending', 'joining'].includes(result);
-    $('summary').classList.toggle('warn', warn);
-    $('summary').textContent = t(warn ? 'resend' : 'receipt');
-    $('summary').setAttribute('aria-label', t(result) + ' · ' + $('summary').textContent);
+    $('summary').textContent = t('receipt');
+    $('summary').setAttribute('aria-label', t('receipt') + ' · ' + resultTitle);
     $('winOther').textContent = copy.win[zh ? 0 : 1];
     $('winOther').lang = zh ? 'th' : 'zh-CN';
     $('reviewStars').hidden = !view.stars.size;
     $('reviewStars').textContent = t('reviewCount', view.stars.size);
     $('finalScore').textContent = ids.size + ' / ' + ids.size;
-    $('userName').textContent = state.name;
+    const joining = state.who === 'joining';
+    $('userName').textContent = joining ? t('joining') : state.name || t('noName');
     if (state.avatar && $('userImg').getAttribute('src') !== state.avatar) {
         $('userImg').src = state.avatar;
     }
@@ -774,13 +644,11 @@ function drawResult() {
             year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
         });
     }
-    const hint = state.sent || state.who === 'joining' ? '' :
-        '\n' + t(state.canSave ? 'savedHint' : 'noStorage');
-    $('syncState').textContent = t(result) + hint;
-    $('syncState').classList.toggle('warn', warn);
-    $('retryUpload').hidden = state.sent || sending || !state.canSend;
-    $('retryUpload').disabled = sending;
-    $('returnLine').hidden = !state.sent || !state.inClient;
+    $('checkinLesson').textContent = resultTitle;
+    const hint = t(state.name ? 'screenshot' : 'addName');
+    $('checkinText').textContent = joining ? '' :
+        (state.canSave ? hint : hint + '\n' + t('screenshotNow'));
+    $('returnLine').hidden = !state.inClient;
 }
 function showResult() {
     if (dialog.open) return;
@@ -795,6 +663,8 @@ function showResult() {
         dialog.dataset.fallback = 'true';
         $('review').focus();
     }
+    // 小屏幕补截图时先看到昵称、完成时间和教材信息。
+    dialog.scrollTop = 0;
 }
 function closeResult() {
     if (typeof dialog.close === 'function') dialog.close();
@@ -831,16 +701,8 @@ async function localHash(subject) {
 function claims(sdk) {
     try { return sdk.getDecodedIDToken?.() || {}; } catch { return {}; }
 }
-function tokenForSession() {
-    try {
-        const sdk = window.liff;
-        if (!state.sub || !sdk?.isLoggedIn() || claims(sdk).sub !== state.sub) return '';
-        return sdk.getIDToken?.() || '';
-    } catch { return ''; }
-}
-async function getIdentity() {
-    const sdk = await loadSdk();
-    await sdk.init({ liffId: CONFIG.liffId });
+async function getIdentity(sdk) {
+    if (!sdk) return null;
     if (!sdk.isLoggedIn()) return null;
     const { sub, name, picture } = claims(sdk);
     // 本地显示资料。没有 openid 时，仍尽量按账号保留点读进度。
@@ -852,106 +714,32 @@ async function getIdentity() {
     if (!user) return null;
     const avatar = picture || profile?.pictureUrl || '';
     return {
-        sub: user, name: name || profile?.displayName || '',
+        name: name || profile?.displayName || '',
         avatar: /^https:\/\//i.test(avatar) ? avatar : '',
         inClient: !!sdk.isInClient?.(),
         hash: await localHash(user)
     };
 }
-async function connect() {
+async function connect(sdk) {
     let profile = null;
-    try { profile = await within(getIdentity(), 12000); } catch { /* 离线或 SDK 故障 */ }
-    const prefix = ['sdu', CONFIG.liffId, CONFIG.assignment].join(':') + ':';
+    try { profile = await within(getIdentity(sdk), 12000); } catch { /* 离线或 SDK 故障 */ }
+    const prefix = ['sdu', CONFIG.liffId, assignment].join(':') + ':';
     state.who = profile ? 'line' : 'guest';
     if (profile) {
-        state.sub = profile.sub;
         state.name = profile.name;
         state.avatar = profile.avatar;
         state.inClient = profile.inClient;
-        state.canSend = !!(tokenForSession() && claims(window.liff).name);
     }
-    state.key = prefix + (profile?.hash || 'guest');
+    const person = profile?.hash || 'guest';
+    state.key = prefix + person;
+    state.starsKey = ['sdu', CONFIG.liffId, lesson.starsKey, person, 'study', 2].join(':');
     // 连接期间已听完的句子只并入本次身份。历史访客记录绝不并入某个 LINE 账号。
     const hadNew = state.learned.size > 0 && !finished();
     const stored = readSaved();
     saveProgress();
     syncPrefs();
     redraw();
-    if (finished()) {
-        requestUpload();
-        if (hadNew && stored?.ids.size !== ids.size && !dialog.open) showResult();
-    }
-}
-
-// 服务端以已验证的 LINE 用户和作业编号为准。浏览器只提交本次有效的 ID token 和题号。
-async function sendReceipt() {
-    mergeSaved(readSaved());
-    if (state.sent) return;
-    const idToken = tokenForSession();
-    if (!idToken) { state.canSend = false; sync = 'login'; return; }
-    if (navigator.onLine === false) { sync = 'offline'; return; }
-    const controller = new AbortController();
-    const deadline = setTimeout(() => controller.abort(), CONFIG.uploadTimeout);
-    try {
-        const response = await fetch(CONFIG.supabaseUrl + '/functions/v1/submit-lesson', {
-            method: 'POST',
-            cache: 'no-store',
-            redirect: 'error',
-            signal: controller.signal,
-            keepalive: true,
-            headers: {
-                'Content-Type': 'application/json',
-                apikey: CONFIG.anonKey,
-                Authorization: 'Bearer ' + CONFIG.anonKey
-            },
-            body: JSON.stringify({ idToken, assignment: CONFIG.assignment, ids: [...state.learned] })
-        });
-        const result = await response.json().catch(() => null);
-        if (response.ok && result?.ok === true && result.assignment === CONFIG.assignment &&
-            ['created', 'duplicate'].includes(result.receipt)) {
-            state.sent = true;
-            sync = 'sent';
-            saveProgress();
-        } else if (result?.error === 'line_auth') {
-            state.canSend = false;
-            sync = 'login';
-        } else {
-            sync = response.ok ? 'uncertain' : 'failed';
-        }
-    } catch {
-        sync = navigator.onLine === false ? 'offline' : 'uncertain';
-    } finally {
-        clearTimeout(deadline);
-    }
-}
-async function requestUpload() {
-    if (!finished() || sending || state.sent || !state.canSend) return;
-    sending = true;
-    sync = 'sending';
-    drawResult();
-    try {
-        // 支持 Web Locks 的浏览器可节省重复请求。真正的去重由数据库的唯一键保证。
-        if (navigator.locks?.request) {
-            // 个别 WebView 存在接口却不允许加锁。那时仍可依靠服务端的事务提交。
-            let acquired = false;
-            try {
-                await navigator.locks.request('submit:' + state.key, async () => {
-                    acquired = true;
-                    await sendReceipt();
-                });
-            } catch (error) {
-                if (acquired) throw error;
-                await sendReceipt();
-            }
-        } else {
-            await sendReceipt();
-        }
-    } catch {
-        sync = 'uncertain';
-    } finally {
-        sending = false;
-        drawProgress();
-    }
+    if (finished() && hadNew && stored?.ids.size !== ids.size && !dialog.open) showResult();
 }
 
 for (const mode of ['th','zh','listen']) $(mode + 'Btn').onclick = () => changeMode(mode);
@@ -981,12 +769,11 @@ $('dismiss').onclick = hideNotice;
 $('summary').onclick = showResult;
 $('userImg').onload = () => { $('userImg').hidden = false; $('medal').hidden = true; };
 $('userImg').onerror = () => { $('userImg').hidden = true; $('medal').hidden = false; };
-$('retryUpload').onclick = requestUpload;
 $('identityBtn').onclick = () => {
     if (state.canSave || !state.learned.size || window.confirm(t('refresh'))) location.reload();
 };
 $('returnLine').onclick = () => {
-    if (!state.sent || !state.inClient) return;
+    if (!finished() || !state.inClient) return;
     closeResult();
     try { window.liff.closeWindow(); } catch { /* 外部浏览器仍可复习 */ }
 };
@@ -1002,9 +789,8 @@ window.addEventListener('storage', event => {
     if (!other) return;
     mergeSaved(other);
     if (active && !allowed(active.id)) suspend();
-    if (state.learned.size > other.ids.size || (state.sent && !other.sent)) saveProgress();
+    if (state.learned.size > other.ids.size || (finished() && !other.finishedAt)) saveProgress();
     drawProgress();
-    if (finished() && !state.sent && other.ids.size !== ids.size) requestUpload();
 });
 function suspend() {
     cancelAudio();
@@ -1014,15 +800,66 @@ function suspend() {
 window.addEventListener('pagehide', suspend);
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) suspend();
-    else requestUpload();
 });
-window.addEventListener('online', requestUpload);
-window.addEventListener('pageshow', event => { if (event.persisted) requestUpload(); });
 window.addEventListener('resize', updateHeaderHeight);
 if (window.ResizeObserver) new ResizeObserver(updateHeaderHeight).observe($('lessonHeader'));
 
-renderList();
-changeMode('th');
-watchTextLayout();
-connect();
+// HTML 中不包含教材。只取目录和当前单元，录音在点读时加载。
+async function readData(path) {
+    const response = await fetch(path, { cache:'no-cache', credentials:'same-origin' });
+    if (!response.ok) throw new Error('Lesson file unavailable');
+    return response.json();
+}
+async function initSdk() {
+    const sdk = await loadSdk();
+    await sdk.init({ liffId: CONFIG.liffId });
+    return sdk;
+}
+async function getLesson() {
+    // 先等 LIFF 还原 URL，绝不自行改写 liff.* 或把它当教材地址。
+    const [sdk, raw] = await Promise.all([
+        within(initSdk(), 12000).catch(() => null),
+        within(readData('catalog.json'), 12000)
+    ]);
+    const index = LessonData.catalog(raw);
+    const selection = LessonData.resolve(index, location.search);
+    const path = selection.unit.path + '?v=' + selection.unit.revision;
+    const content = await within(readData(path), 12000);
+    return { ...selection, content, sdk };
+}
+async function boot() {
+    $('filterBar').hidden = true;
+    $('lessonTitle').textContent = 'กำลังเปิดบทเรียน…';
+    try {
+        const {unit, task, content, sdk} = await getLesson();
+        const material = LessonData.material(unit, content);
+        lesson = unit;
+        assignment = task.id;
+        // 同一教材若有多轮练习，截图中同时标明本次作业。
+        resultTitle = unit.assignments.length > 1 && task.label !== unit.title
+            ? unit.title + ' · ' + task.label : unit.title;
+        sentences = material;
+        ids = new Set(sentences.map(s => s.id));
+        $('bookTitle').textContent = lesson.title;
+        document.title = lesson.title + ' · Chinese for SDU';
+        $('ogTitle').setAttribute('content', lesson.title);
+        renderList();
+        $('filterBar').hidden = false;
+        changeMode('th');
+        watchTextLayout();
+        connect(sdk);
+    } catch {
+        // 不显示其他教材，也不写入本机进度。复用旧版重试控件。
+        $('lessonTitle').textContent = 'เปิดบทเรียนไม่ได้ · 课程未能打开';
+        $('lessonHeader').hidden = true;
+        $('filterBar').hidden = true;
+        $('list').replaceChildren();
+        $('empty').hidden = false;
+        $('emptyTitle').textContent = 'เปิดบทเรียนไม่ได้';
+        $('emptyHelp').textContent = 'โปรดตรวจสอบลิงก์และอินเทอร์เน็ต หรือติดต่อครู · 请核对课程链接和网络，或联系老师。';
+        $('showAll').textContent = 'ลองอีกครั้ง · 重试';
+        $('showAll').onclick = () => location.reload();
+    }
+}
+boot();
 })();

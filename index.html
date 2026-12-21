@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f4ea">
   <meta name="referrer" content="no-referrer">
-  <meta property="og:title" content="汉语会话301">
+  <meta id="ogTitle" property="og:title" content="Chinese for SDU">
   <meta property="og:description" content="แตะเพื่อฟัง ฝึกพูดตาม และเก็บประโยคที่อยากทบทวน">
-  <title>汉语会话 301 · Chinese for SDU</title>
-  <link rel="stylesheet" href="style.css?v=2.3">
-  <script defer src="script.js?v=2.3"></script>
+  <title>Chinese for SDU</title>
+  <link rel="stylesheet" href="style.css?v=3.1">
+  <script defer src="lessons.js?v=3.1"></script>
+  <script defer src="script.js?v=3.1"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -28,9 +29,9 @@
       <div class="top-bar">
         <div class="identity">
           <span class="seal" lang="zh-CN" aria-hidden="true">汉</span>
-          <div><h1 lang="zh-CN">汉语会话 301</h1><span id="lessonTitle" data-text="title">แตะเพื่อฟัง แตะซ้ำเพื่อหยุด</span></div>
+          <div><h1 id="bookTitle" lang="zh-CN"></h1><span id="lessonTitle" data-text="title">แตะเพื่อฟัง แตะซ้ำเพื่อหยุด</span></div>
         </div>
-        <div class="score-board" id="totalScore" aria-live="polite" aria-atomic="true"><strong id="count">0</strong><span id="total">/100</span></div>
+        <div class="score-board" id="totalScore" aria-live="polite" aria-atomic="true"><strong id="count">0</strong><span id="total"></span></div>
       </div>
       <div class="progress-container"><div id="progressBar"></div></div>
       <div class="modes" role="group" aria-label="โหมดการฝึกและการนำทาง / 练习方式和跳转">
@@ -92,7 +93,7 @@
     <button id="dismiss" class="icon-btn" type="button" aria-label="ปิด / 关闭"><svg aria-hidden="true"><use href="#close"/></svg></button>
   </div>
 
-  <dialog id="congrats-overlay" aria-labelledby="winTitle" aria-describedby="winOther">
+  <dialog id="congrats-overlay" aria-labelledby="winTitle" aria-describedby="winOther userName finalScore displayTime checkinHint">
     <img id="userImg" class="user-avatar-big" alt="" width="70" height="70" hidden>
     <div class="medal" id="medal" aria-hidden="true"><svg><use href="#tick"/></svg></div>
     <h2 id="winTitle" data-text="win"></h2>
@@ -100,8 +101,7 @@
     <div id="userName"></div>
     <p class="final-score" id="finalScore"></p>
     <time id="displayTime"></time>
-    <div id="syncState" role="status" aria-live="polite"></div>
-    <button id="retryUpload" type="button" class="primary" data-text="retryUpload" hidden></button>
+    <div id="checkinHint" role="status" aria-live="polite"><strong id="checkinLesson" lang="zh-CN"></strong><br><span id="checkinText"></span></div>
     <button id="returnLine" type="button" class="primary" data-text="returnLine" hidden></button>
     <button id="reviewStars" type="button" class="secondary" hidden></button>
     <button id="review" type="button" class="plain" data-text="review"></button>

@@ -1,4 +1,4 @@
-/* 汉语会话 301 · V2.3 · 沿用 V1.1 的本地字体 */
+/* 中文点读 V3.1 · 沿用 V3.0 卡片与本地字体 */
 @font-face {
   font-family: CN-Handwriting;
   src: url('fonts/cn-YSHaoShenTi.woff2') format('woff2');
@@ -69,7 +69,7 @@ h1 { margin:0; font-size:19px; font-weight:700; line-height:1.3; letter-spacing:
 #total { margin-left:3px; font-size:17px; color:var(--quiet); }
 .progress-container { border-radius:6px; margin:10px 0 12px; background:#e3ddcf; height:6px; overflow:hidden; }
 #progressBar { height:100%; width:0; border-radius:inherit; background:var(--bright); transition:width .22s; }
-/* 三种练习模式与跳转共用一行。听完后最右一格原位显示提交状态。 */
+/* 三种练习模式与跳转共用一行。听完后最右一格原位显示通关记录。 */
 .modes {
   display:grid; grid-template-columns:1fr 1fr 1.4fr 1.52fr;
   padding:4px; border-radius:16px; background:#ebe6d8;
@@ -97,7 +97,7 @@ h1 { margin:0; font-size:19px; font-weight:700; line-height:1.3; letter-spacing:
 #notices { padding:0 19px; font-size:13px; color:var(--quiet); line-height:1.55; }
 #notices p { margin:7px 0 0; }
 #identityBtn { font-size:14px; min-height:37px; text-align:left; }
-#identityBtn, #summary.warn, #localState.warn { color:var(--red); }
+#identityBtn, #localState.warn { color:var(--red); }
 #blindHint { color:var(--green); font-size:14px; }
 #localState:not(.warn) {
   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
@@ -210,8 +210,8 @@ h2 { font-size:23px; margin:0; }
 .medal { background:#e1f1df; color:var(--green); font-size:34px; }
 .final-score { font-size:28px; color:var(--green); font-weight:700; margin:4px 0 0; }
 time { color:var(--quiet); font-size:14px; }
-#syncState { font-size:15px; line-height:1.55; white-space:pre-line; margin:16px 0 4px; border-radius:14px; background:var(--soft); padding:12px; }
-#syncState.warn { color:#833726; background:#fff0e4; }
+#checkinHint { overflow-wrap:anywhere; font-size:15px; line-height:1.55; white-space:pre-line; margin:16px 0 4px; border-radius:14px; background:var(--soft); padding:12px; }
+#checkinLesson { color:var(--green); font-weight:650; }
 .primary,.secondary,.plain { display:block; width:100%; min-height:46px; border-radius:24px; }
 .primary,.secondary { color:white; background:var(--green); padding:9px 10px; margin-top:14px; font-weight:600; }
 .secondary { color:var(--green); background:var(--soft); }

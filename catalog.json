@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "default": {
+    "book": "sdu301",
+    "unit": "01"
+  },
+  "units": [
+    {
+      "book": "sdu301",
+      "unit": "01",
+      "title": "汉语会话 301",
+      "revision": "1",
+      "count": 100,
+      "audioDir": "audio",
+      "starsKey": "sdu301-001-100-v1",
+      "assignments": [
+        {
+          "id": "sdu301-001-100-v1",
+          "label": "课文例句 1-100",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "book": "daily",
+      "unit": "01",
+      "title": "日常中文 · 问候",
+      "revision": "1",
+      "count": 5,
+      "audioDir": "audio",
+      "assignments": [
+        {
+          "id": "daily-hello-01-v1",
+          "label": "日常中文 01 · 问候（5句）",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "book": "daily",
+      "unit": "02",
+      "title": "日常中文 · 时间",
+      "revision": "1",
+      "count": 4,
+      "audioDir": "audio",
+      "assignments": [
+        {
+          "id": "daily-time-02-v1",
+          "label": "日常中文 02 · 时间（4句）",
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}
