@@ -65,6 +65,20 @@
           "enabled": true
         }
       ]
+    },
+    {
+      "book": "airline",
+      "unit": "01",
+      "title": "航空中文",
+      "revision": "1",
+      "count": 4,
+      "assignments": [
+        {
+          "id": "airline-01-v1",
+          "label": "航空中文（4句）",
+          "enabled": true
+        }
+      ]
     }
   ]
 }
