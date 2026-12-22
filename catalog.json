@@ -50,6 +50,21 @@
           "enabled": true
         }
       ]
+    },
+    {
+      "book": "daily",
+      "unit": "03",
+      "title": "日常中文 · 购物",
+      "revision": "1",
+      "count": 4,
+      "audioDir": "audio",
+      "assignments": [
+        {
+          "id": "daily-03-v1",
+          "label": "日常中文 · 购物（4句）",
+          "enabled": true
+        }
+      ]
     }
   ]
 }
